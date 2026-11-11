@@ -1,0 +1,49 @@
+Ensaio local dos MESMOS passos do workflow painel.yml (exceto os comandos do GitHub), em 11/11/2026.
+
+== 1. restaurar (primeira execução, sem cofre)
+sem cofre anterior: começando com base vazia
+== 2. ciclo real contra as fontes oficiais
+Sonda: há fonte sem acesso (detalhes em relatorio/sonda.json).
+VEREDITO: SEM_ACESSO_AS_FONTES | contingência usada: True
+FONTE auniao | SEM_ACESSO | meses lidos agora: 0 | erro: CONEXAO: https://auniao.pb.gov.br/servicos/doe/2026/novembro ([Errno 104] Connection reset by peer)
+FONTE cge | SEM_ACESSO | meses lidos agora: 0 | erro: CONEXAO: https://cge.pb.gov.br/gati/sap/sap26.asp?a=2026&m=11 ([Errno 104] Connection reset by peer)
+FONTE wayback | SEM_ACESSO | meses lidos agora: 0 | erro: CONEXAO: https://web.archive.org/cdx/search/cdx?url=auniao.pb.gov.br/servicos/doe/2026/novembro/*&output=json&fl=timestamp,original,mimetype,statuscode,digest&f
+COBERTURA: {'meses_coletados_sem_lacuna_conhecida': 0, 'meses_parciais': 0, 'meses_em_lacuna_por_falta_de_acesso': 3, 'meses_nao_iniciados': 20, 'edicoes_no_acervo': 0, 'edicao_mais_antiga': None, 'edicao_mais_recente': None}
+SITE: sem dados individuais; 0 decisão(ões) conferida(s) publicadas
+código de saída do ciclo: 3
+== 3. guardar cifrado
+guardado: 4827 bytes cifrados
+<entrega>/ensaio-do-cic
+== 4. restaurar em outra pasta e comparar
+restaurado: 147456 bytes
+execuções iguais após restaurar: True 1
+varreduras: [('auniao', 3, 3), ('cge', 3, 3), ('wayback', 3, 3)]
+== 5. chave errada
+gpg: decryption failed: Bad session key
+falha ao decifrar: chave errada ou arquivo corrompido. Nada foi alterado.
+código: 3 | pasta criada: não
+== 6. segunda execução do ciclo sobre a base restaurada (retomada)
+Sonda: há fonte sem acesso (detalhes em relatorio/sonda.json).
+VEREDITO: SEM_ACESSO_AS_FONTES | contingência usada: True
+FONTE auniao | SEM_ACESSO | meses lidos agora: 0 | erro: CONEXAO: https://auniao.pb.gov.br/servicos/doe/2026/novembro ([Errno 104] Connection reset by peer)
+FONTE cge | SEM_ACESSO | meses lidos agora: 0 | erro: CONEXAO: https://cge.pb.gov.br/gati/sap/sap26.asp?a=2026&m=11 ([Errno 104] Connection reset by peer)
+FONTE wayback | SEM_ACESSO | meses lidos agora: 0 | erro: CONEXAO: https://web.archive.org/cdx/search/cdx?url=auniao.pb.gov.br/servicos/doe/2026/novembro/*&output=json&fl=timestamp,original,mimetype,statuscode,digest&f
+COBERTURA: {'meses_coletados_sem_lacuna_conhecida': 0, 'meses_parciais': 0, 'meses_em_lacuna_por_falta_de_acesso': 3, 'meses_nao_iniciados': 20, 'edicoes_no_acervo': 0, 'edicao_mais_antiga': None, 'edicao_mais_recente': None}
+Traceback (most recent call last):
+  File "<stdin>", line 19, in <module>
+BrokenPipeError: [Errno 32] Broken pipe
+<entrega>/ensaio-do-ciclo/site:
+app.js
+cobertura.md
+dados.json
+estilo.css
+index.html
+logo.png
+modo-estatico.js
+relatorio
+
+<entrega>/ensaio-do-ciclo/site/relatorio:
+cobertura.json
+cobertura.md
+sonda.json
+ultima-execucao.json

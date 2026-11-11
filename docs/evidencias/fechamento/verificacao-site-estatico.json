@@ -1,0 +1,87 @@
+{
+ "base": "DEMONSTRAÇÃO — documentos sintéticos, pessoas fictícias",
+ "servido_por": "servidor de arquivos estáticos local (sem API)",
+ "erros_de_pagina": [],
+ "pedidos_a_api": [],
+ "passos": [
+  {
+   "passo": "abertura",
+   "cartoes": {
+    "Total de processos": "45",
+    "Total de resenhas": "10",
+    "Total de decisões individuais": "45",
+    "Deferidos": "38",
+    "Indeferidos": "7",
+    "Refeitos": "1",
+    "Tornados sem efeito": "1"
+   },
+   "quantidade_de_cartoes": 7,
+   "situacao": "Consulta pública · agregados conferidos",
+   "botao_de_acesso": "Consulta pública · agregados conferidos",
+   "nomes_na_pagina": false,
+   "exportacao_nominal_visivel": false,
+   "resenhas": 10
+  },
+  {
+   "passo": "filtros Progressão > Horizontal > MAG",
+   "cartoes": {
+    "Total de processos": "3",
+    "Total de resenhas": "1",
+    "Total de decisões individuais": "3",
+    "Deferidos": "0",
+    "Indeferidos": "3",
+    "Refeitos": "0",
+    "Tornados sem efeito": "1"
+   }
+  },
+  {
+   "passo": "clique no cartão Indeferidos",
+   "tabela": "2 resenha(s) · 7 decisão(ões)"
+  },
+  {
+   "passo": "detalhe de resenha (público)",
+   "texto": "Resenha815/2026Publicação09/10/2026 · página 2EixoProgressão FuncionalModalidadeVerticalGrupo do PCCRAST · Técnicos AdministrativosCondiçãoNão informadaVínculo GEDIVExpresso no atoDecisões4 (✓ 4 deferida(s) · ✕ 0 indeferida(s))Endereço oficial não informadoDad"
+  },
+  {
+   "passo": "aba Tempo de Serviço",
+   "cartoes": {
+    "Total de processos": "14",
+    "Total de resenhas": "4",
+    "Total de decisões individuais": "14",
+    "Deferidos": "10",
+    "Indeferidos": "4",
+    "Refeitos": "1",
+    "Tornados sem efeito": "0"
+   },
+   "subcategorias": 7
+  },
+  {
+   "passo": "aba Abono",
+   "cartoes": {
+    "Total de processos": "2",
+    "Total de resenhas": "1",
+    "Total de decisões individuais": "2",
+    "Deferidos": "2",
+    "Indeferidos": "0",
+    "Refeitos": "0",
+    "Tornados sem efeito": "0"
+   },
+   "aviso": "ABONO DE PERMANÊNCIA — tema candidato, FORA dos dois eixos. Os números desta aba não entram nos indicadores de Progressão nem de Tempo de Serviço; o enquadramento aguarda decisão da GEDIV. Somente registros conferidos."
+  },
+  {
+   "passo": "aba Alterações",
+   "eventos": [
+    "Tornado sem efeito",
+    "Republicação por incorreção"
+   ]
+  },
+  {
+   "passo": "aba Outras publicações",
+   "itens": 1
+  },
+  {
+   "passo": "rodapé",
+   "texto": "Cobertura parcial: 3 edição(ões) no acervo. O inventário completo do período não foi validado; ausência de registro nesta base não comprova ausência de publicação. A rotina automática de atualização nunca foi executada nesta base. Regras gediv-2026.11.11-1."
+  }
+ ]
+}

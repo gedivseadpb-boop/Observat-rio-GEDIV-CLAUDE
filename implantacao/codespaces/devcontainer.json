@@ -1,0 +1,12 @@
+{
+  "name": "Painel — área restrita da gerência",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "postCreateCommand": "sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr tesseract-ocr-por gnupg && pip install -q -r requirements.txt",
+  "postStartCommand": "bash implantacao/codespaces/abrir-painel-da-gerencia.sh",
+  "forwardPorts": [8000],
+  "portsAttributes": { "8000": { "label": "Painel (gerência)", "visibility": "private", "onAutoForward": "openBrowser" } },
+  "secrets": {
+    "PAINEL_CHAVE_DADOS": { "description": "A mesma chave do cofre usada pela atualização automática (32+ caracteres)." },
+    "GEDIV_TOKEN_GERENCIA": { "description": "Credencial da gerência para entrar no Painel (16+ caracteres)." }
+  }
+}

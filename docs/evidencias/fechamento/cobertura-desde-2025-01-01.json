@@ -1,0 +1,847 @@
+{
+  "gerado_em_utc": "2026-11-11T17:20:27+00:00",
+  "periodo": {
+    "inicio": "2025-01-01",
+    "fim": "2026-11-11",
+    "meses": 23,
+    "dias": 680
+  },
+  "historico_completo": false,
+  "parecer": {
+    "situacao": "SEM_COBERTURA_AUTOMATICA",
+    "fontes_validadas": [],
+    "fontes_nao_validadas": {
+      "auniao": "INACESSIVEL",
+      "cge": "INACESSIVEL"
+    },
+    "dias_com_lacuna": {
+      "NAO_VERIFICADO": 680,
+      "PENDENTE": 0,
+      "PARCIAL": 0,
+      "BAIXADO_SEM_VARREDURA_COMPLETA": 0
+    },
+    "dias_so_em_uma_fonte": 0,
+    "observacao": "A conferência entre fontes só é possível nos dias cobertos por mais de uma fonte validada."
+  },
+  "fontes": {
+    "auniao": {
+      "situacao": "INACESSIVEL",
+      "piloto_aprovado": false,
+      "meses_varridos": 0,
+      "meses_com_erro": 3
+    },
+    "cge": {
+      "situacao": "INACESSIVEL",
+      "piloto_aprovado": false,
+      "meses_varridos": 0,
+      "meses_com_erro": 3
+    },
+    "wayback": {
+      "situacao": "INACESSIVEL",
+      "piloto_aprovado": false,
+      "meses_varridos": 0,
+      "meses_com_erro": 3
+    }
+  },
+  "resumo": {
+    "meses_coletados_sem_lacuna_conhecida": 0,
+    "meses_parciais": 0,
+    "meses_em_lacuna_por_falta_de_acesso": 3,
+    "meses_nao_iniciados": 20,
+    "edicoes_no_acervo": 0,
+    "edicao_mais_antiga": null,
+    "edicao_mais_recente": null,
+    "edicoes_so_de_copia_arquivada": 0,
+    "dias_por_situacao": {
+      "NAO_VERIFICADO": 680,
+      "dias": 680,
+      "divergencias_entre_fontes": 0
+    },
+    "decisoes_por_validacao": {}
+  },
+  "meses": [
+    {
+      "mes": "2025-01",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-02",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-03",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-04",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-05",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-06",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-07",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-08",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-09",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-10",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-11",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2025-12",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-01",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-02",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-03",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-04",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-05",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-06",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-07",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-08",
+      "situacao": "NAO_INICIADO",
+      "fontes": {
+        "auniao": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "NAO_TENTADA",
+          "erro": null,
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-09",
+      "situacao": "LACUNA_SEM_ACESSO",
+      "fontes": {
+        "auniao": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://auniao.pb.gov.br/servicos/doe/2026/setembro ([Errno 104] Connection reset by peer)",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://cge.pb.gov.br/gati/sap/sap26.asp?a=2026&m=09 ([Errno 104] Connection reset by peer)",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://web.archive.org/cdx/search/cdx?url=auniao.pb.gov.br/servicos/doe/2026/setembro/*&output=json&fl=timesta",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-10",
+      "situacao": "LACUNA_SEM_ACESSO",
+      "fontes": {
+        "auniao": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://auniao.pb.gov.br/servicos/doe/2026/outubro ([Errno 104] Connection reset by peer)",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://cge.pb.gov.br/gati/sap/sap26.asp?a=2026&m=10 ([Errno 104] Connection reset by peer)",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://web.archive.org/cdx/search/cdx?url=auniao.pb.gov.br/servicos/doe/2026/outubro/*&output=json&fl=timestam",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    },
+    {
+      "mes": "2026-11",
+      "situacao": "LACUNA_SEM_ACESSO",
+      "fontes": {
+        "auniao": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://auniao.pb.gov.br/servicos/doe/2026/novembro ([Errno 104] Connection reset by peer)",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "cge": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://cge.pb.gov.br/gati/sap/sap26.asp?a=2026&m=11 ([Errno 104] Connection reset by peer)",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        },
+        "wayback": {
+          "listagem": "ERRO",
+          "erro": "CONEXAO: https://web.archive.org/cdx/search/cdx?url=auniao.pb.gov.br/servicos/doe/2026/novembro/*&output=json&fl=timesta",
+          "publicacoes_listadas": 0,
+          "baixadas": 0,
+          "com_falha": 0
+        }
+      },
+      "edicoes_distintas_no_acervo": 0,
+      "manuais": 0,
+      "lidas": 0,
+      "com_pendencia_de_leitura": 0,
+      "com_erro_de_leitura": 0,
+      "classificadas": 0,
+      "dias_com_edicao": []
+    }
+  ],
+  "observacao": "O histórico NÃO é declarado completo. Mês em LACUNA_SEM_ACESSO ou NAO_INICIADO não foi verificado: ausência de registro não comprova ausência de publicação."
+}

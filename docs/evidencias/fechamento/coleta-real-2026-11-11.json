@@ -1,0 +1,65 @@
+{
+  "o_que_e": "Rotina de atualização executada em 11/11/2026 a partir do ambiente remoto de desenvolvimento (contêiner em nuvem, saída por proxy) contra as fontes REAIS, histórico desde 01/01/2025.",
+  "leitura_correta": "As duas fontes oficiais recusaram a conexão (reinício da conexão). A rotina desistiu de cada fonte após 3 listagens seguidas sem conexão, não baixou nada e registrou a lacuna. O erro da fonte 'wayback' NÃO é evidência sobre o arquivo da internet: esse servidor não está liberado na rede deste ambiente.",
+  "resultado": {
+    "inicio_do_historico": "2025-01-01",
+    "ate": "2026-11-11",
+    "fontes": {
+      "auniao": {
+        "meses_no_periodo": 23,
+        "meses_lidos_agora": 0,
+        "meses_ja_lidos": 0,
+        "meses_com_erro": 3,
+        "meses_nao_tentados": 20,
+        "primeiro_erro": "CONEXAO: https://auniao.pb.gov.br/servicos/doe/2026/novembro ([Errno 104] Connection reset by peer)",
+        "publicacoes_novas": 0,
+        "varredura_interrompida": true,
+        "lotes": [],
+        "situacao": "SEM_ACESSO"
+      },
+      "cge": {
+        "meses_no_periodo": 23,
+        "meses_lidos_agora": 0,
+        "meses_ja_lidos": 0,
+        "meses_com_erro": 3,
+        "meses_nao_tentados": 20,
+        "primeiro_erro": "CONEXAO: https://cge.pb.gov.br/gati/sap/sap26.asp?a=2026&m=11 ([Errno 104] Connection reset by peer)",
+        "publicacoes_novas": 0,
+        "varredura_interrompida": true,
+        "lotes": [],
+        "situacao": "SEM_ACESSO"
+      },
+      "wayback": {
+        "meses_no_periodo": 23,
+        "meses_lidos_agora": 0,
+        "meses_ja_lidos": 0,
+        "meses_com_erro": 3,
+        "meses_nao_tentados": 20,
+        "primeiro_erro": "CONEXAO: https://web.archive.org/cdx/search/cdx?url=auniao.pb.gov.br/servicos/doe/2026/novembro/*&output=json&fl=timestamp,original,mimetype,statuscode,digest&f",
+        "publicacoes_novas": 0,
+        "varredura_interrompida": true,
+        "lotes": [],
+        "situacao": "SEM_ACESSO"
+      }
+    },
+    "contingencia_usada": true,
+    "leitura": {
+      "LIDA": 0,
+      "LIDA_COM_PENDENCIAS": 0,
+      "ERRO": 0,
+      "na_fila": 0
+    },
+    "classificacao": {
+      "arquivos": 0,
+      "atos": 0,
+      "decisoes": 0,
+      "eventos": 0,
+      "outras": 0,
+      "descartados": 0,
+      "preservadas_por_revisao": 0,
+      "vinculos_sugeridos": 0
+    },
+    "veredito": "SEM_ACESSO_AS_FONTES",
+    "decisoes_por_validacao": {}
+  }
+}

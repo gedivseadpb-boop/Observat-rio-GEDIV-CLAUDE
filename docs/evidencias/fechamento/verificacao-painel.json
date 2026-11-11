@@ -1,0 +1,138 @@
+{
+ "base": "DEMONSTRAÇÃO — documentos sintéticos, pessoas fictícias",
+ "erros_de_pagina": [],
+ "passos": [
+  {
+   "passo": "consulta pública",
+   "cartoes": {
+    "Total de processos": "45",
+    "Total de resenhas": "10",
+    "Total de decisões individuais": "45",
+    "Deferidos": "38",
+    "Indeferidos": "7",
+    "Refeitos": "1",
+    "Tornados sem efeito": "1"
+   },
+   "quantidade_de_cartoes": 7,
+   "nomes_na_pagina": false,
+   "rodape": "Cobertura parcial: 3 edição(ões) no acervo. O inventário completo do período não foi validado; ausência de registro nesta base não comprova ausência de publicação. A rotina automática de atualização nunca foi executada n"
+  },
+  {
+   "passo": "aba Abono (pública)",
+   "cartoes": {
+    "Total de processos": "2",
+    "Total de resenhas": "1",
+    "Total de decisões individuais": "2",
+    "Deferidos": "2",
+    "Indeferidos": "0",
+    "Refeitos": "0",
+    "Tornados sem efeito": "0"
+   },
+   "aviso": "ABONO DE PERMANÊNCIA — tema candidato, FORA dos dois eixos. Os números desta aba não entram nos indicadores de Progressão nem de Tempo de Serviço; o enquadramento aguarda decisão da GEDIV. Somente registros conferidos.",
+   "resenhas": [
+    "Resenha 816/2026"
+   ]
+  },
+  {
+   "passo": "gerência, visão geral",
+   "cartoes": {
+    "Total de processos": "45",
+    "Total de resenhas": "10",
+    "Total de decisões individuais": "45",
+    "Deferidos": "38",
+    "Indeferidos": "7",
+    "Refeitos": "1",
+    "Tornados sem efeito": "1"
+   },
+   "apoio": [
+    "Eventos de alteração validados1",
+    "Eventos sem vínculo validado0",
+    "Decisões aguardando revisão12",
+    "Pendentes sem GEDIV expressa0",
+    "Pendentes em atos de alteração6",
+    "Abono de permanência (fora dos eixos)1 pendente(s) · 2 conferida(s)",
+    "Conferidas47",
+    "Rejeitadas0"
+   ]
+  },
+  {
+   "passo": "filtros Progressão > Horizontal > MAG",
+   "cartoes": {
+    "Total de processos": "3",
+    "Total de resenhas": "1",
+    "Total de decisões individuais": "3",
+    "Deferidos": "0",
+    "Indeferidos": "3",
+    "Refeitos": "0",
+    "Tornados sem efeito": "1"
+   }
+  },
+  {
+   "passo": "detalhe de resenha",
+   "linhas": 4,
+   "trilha": true
+  },
+  {
+   "passo": "tabela por processo",
+   "paginacao": "Página 1 de 4"
+  },
+  {
+   "passo": "aba Abono (gerência, conferidas)",
+   "cartoes": {
+    "Total de processos": "2",
+    "Total de resenhas": "1",
+    "Total de decisões individuais": "2",
+    "Deferidos": "2",
+    "Indeferidos": "0",
+    "Refeitos": "0",
+    "Tornados sem efeito": "0"
+   },
+   "resenhas": [
+    "Resenha 816/2026Abono (candidato)09/10/2026 · p. 1 · 2 decisão(ões) · Abono de Permanência"
+   ]
+  },
+  {
+   "passo": "aba Abono (em conferência)",
+   "cartoes": {
+    "Total de processos": "1",
+    "Total de resenhas": "1",
+    "Total de decisões individuais": "1",
+    "Deferidos": "1",
+    "Indeferidos": "0",
+    "Refeitos": "—",
+    "Tornados sem efeito": "—"
+   },
+   "aviso": "ABONO DE PERMANÊNCIA — tema candidato, FORA dos dois eixos. Os números desta aba não entram nos indicadores de Progressão nem de Tempo de Serviço; o enquadramento aguarda decisão da GEDIV. Dados preliminares, em conferência."
+  },
+  {
+   "passo": "exportação xlsx do abono",
+   "bytes": 5340
+  },
+  {
+   "passo": "exportação csv do abono",
+   "bytes": 755
+  },
+  {
+   "passo": "alterações: decisões do ato modificador (republicação)",
+   "linhas": 6,
+   "pode_conferir": true
+  },
+  {
+   "passo": "aba Tempo de Serviço",
+   "cartoes": {
+    "Total de processos": "14",
+    "Total de resenhas": "4",
+    "Total de decisões individuais": "14",
+    "Deferidos": "10",
+    "Indeferidos": "4",
+    "Refeitos": "1",
+    "Tornados sem efeito": "0"
+   },
+   "subcategorias_exibidas": 7
+  },
+  {
+   "passo": "outras publicações",
+   "itens": 1
+  }
+ ]
+}

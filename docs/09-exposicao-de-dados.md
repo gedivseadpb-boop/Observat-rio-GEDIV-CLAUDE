@@ -8,7 +8,10 @@ metadados de todos os commits, a descrição do PR #5 e os registros do GitHub A
 
 | Alvo | Método | Resultado |
 |---|---|---|
-| Arquivos de todos os commits | busca de 946 valores pessoais conhecidos (nomes, matrículas e números de processo vistos nos PDFs oficiais e no histórico) | nenhuma ocorrência (nos commits existentes até 10/11; os dois de 11/11 só alteram workflow, um JSON da sonda e texto) |
+| Arquivos dos 15 commits até 10/11 | busca de 946 valores pessoais conhecidos (nomes, matrículas e números de processo vistos nos PDFs oficiais e no histórico) | nenhuma ocorrência |
+| Arquivos dos **17 commits**, incluídos os dois de 11/11 | busca por padrões: credenciais, e-mails pessoais, CPF, endereços do Drive, caminhos de máquina, processo e matrícula em formato real, sequências em maiúsculas com forma de nome em documentos e relatórios | nenhuma ocorrência; a única sequência em maiúsculas é a expressão de grupo "AUDITOR FISCAL TRIBUTARIO" |
+| Commits de 11/11 (`8e38463`, `c49f9ec`) | leitura das alterações | workflow da sonda, texto do documento 08 e um JSON com a região de saída dos executores — sem dados pessoais |
+| Metadados públicos | autores e mensagens de commit, descrição do PR, artefatos e registros do Actions | ver E1 e E2; os artefatos da sonda trazem só país, região e operadora do executor |
 | Arquivos atuais | busca por credenciais, chaves, e-mails, caminhos locais, endereços do Drive | nenhuma ocorrência |
 | 9 imagens | conferência visual | 6 mostram a base de demonstração (pessoas fictícias); 2 mostram a base real só com números de resenha e contagens; 1 é o logotipo |
 | Relatórios em `docs/evidencias/` | leitura | contagens, números de resenha, páginas, SHA-256 dos PDFs — sem nomes, matrículas ou processos |
@@ -50,3 +53,20 @@ de sessão) e o custo é alto e irreversível. Um roteiro para E está em
 - O relatório de validação com PDF oficial é gerado sem dados pessoais; a amostra de conferência é
   privada e está no `.gitignore`.
 - Banco, acervo de PDFs, exportações e amostras nunca são versionados.
+
+## 5. Distribuição preparada
+
+A versão consolidada do Painel traz uma barreira automática (`implantacao/scripts/verificar_distribuicao.py`,
+também executada como teste) que falha se a árvore contiver PDFs, bancos, planilhas, cofres, credenciais,
+e-mails pessoais, CPF, endereços do Drive, caminhos de máquina, endereços de sessão ou identificadores em
+formato real fora da faixa sintética dos testes. O site público tem barreira própria: a publicação é recusada
+se qualquer valor individual da base aparecer no arquivo de dados.
+
+## 6. Contenção, se algo sensível vier a ser encontrado
+
+1. Tornar o repositório privado imediatamente (reversível, preserva tudo).
+2. Revogar e trocar a credencial ou chave exposta, se for o caso.
+3. Remover o conteúdo num commit novo e registrar o ocorrido.
+4. Só então avaliar a reescrita do histórico (irreversível; roteiro em `infra/preparado-nao-executado/`)
+   e pedir ao GitHub a remoção das cópias em cache.
+Nenhuma dessas medidas foi necessária nem executada até aqui.
