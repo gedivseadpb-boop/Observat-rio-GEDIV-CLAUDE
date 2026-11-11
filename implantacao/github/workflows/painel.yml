@@ -1,0 +1,91 @@
+# Painel — atualização diária e publicação do site público.
+#
+# NÃO ESTÁ ATIVO: este arquivo fica em implantacao/ de propósito. Para ativar, copie-o para
+# .github/workflows/painel.yml, crie o segredo PAINEL_CHAVE_DADOS e habilite o GitHub Pages
+# (origem: GitHub Actions). Ver implantacao/LEIA-ME.md.
+#
+# O que faz, sem ninguém presente: restaura o banco privado (cifrado) → descobre, baixa, lê (OCR quando
+# preciso) e classifica as edições desde 01/01/2025 → gera o relatório de cobertura → publica o site
+# público (só agregados de registros conferidos) → guarda o banco cifrado de volta.
+# Uma execução sem acesso às fontes NÃO falha em silêncio: publica o estado "sem acesso" e o relatório.
+name: Painel — atualização e publicação
+
+on:
+  schedule:
+    # 06:17, 12:17 e 18:17 no horário de João Pessoa (UTC-3), de segunda a sábado.
+    - cron: "17 9,15,21 * * 1-6"
+  workflow_dispatch:
+    inputs:
+      lotes:
+        description: "Lotes históricos por fonte nesta execução (1 a 10)"
+        default: "6"
+
+permissions:
+  contents: write      # guardar o cofre cifrado como anexo de uma versão ("release")
+  pages: write
+  id-token: write
+
+concurrency:
+  group: painel-atualizacao
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      PAINEL_CHAVE_DADOS: ${{ secrets.PAINEL_CHAVE_DADOS }}
+      GH_TOKEN: ${{ github.token }}
+      COFRE: painel-dados.gpg
+      VERSAO_DO_COFRE: dados-cifrados
+      LOTES: ${{ inputs.lotes || '6' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir a chave do cofre
+        run: |
+          if [ "${#PAINEL_CHAVE_DADOS}" -lt 32 ]; then
+            echo "::error::Segredo PAINEL_CHAVE_DADOS ausente ou curto. Nada foi coletado nem publicado."; exit 1
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tesseract (OCR em português) e bibliotecas de leitura
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr tesseract-ocr-por
+          python -m pip install -q -r requirements.txt
+      - name: Acervo de PDFs (documentos públicos; evita baixar de novo)
+        uses: actions/cache@v4
+        with:
+          path: dados/acervo
+          key: acervo-${{ github.run_id }}
+          restore-keys: acervo-
+      - name: Restaurar o banco privado
+        run: |
+          gh release download "$VERSAO_DO_COFRE" --pattern "$COFRE" --dir . --repo "$GITHUB_REPOSITORY" 2>/dev/null || echo "Primeira execução: ainda não há cofre."
+          bash implantacao/scripts/cofre.sh restaurar "$COFRE" dados
+      - name: Ciclo — sonda, descobrir, baixar, ler, classificar, cobertura, site público
+        run: bash implantacao/scripts/ciclo.sh dados site "$LOTES"
+      - name: Guardar o banco privado (cifrado)
+        if: always()
+        run: |
+          [ -f dados/observatorio.sqlite3 ] || exit 0
+          bash implantacao/scripts/cofre.sh guardar dados "$COFRE"
+          gh release view "$VERSAO_DO_COFRE" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
+            gh release create "$VERSAO_DO_COFRE" --repo "$GITHUB_REPOSITORY" --title "Dados do Painel (cifrados)" \
+              --notes "Banco privado do Painel, cifrado com AES-256. Ilegível sem a chave. Não apagar." --latest=false
+          gh release upload "$VERSAO_DO_COFRE" "$COFRE" --clobber --repo "$GITHUB_REPOSITORY"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    needs: atualizar
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - id: pagina
+        uses: actions/deploy-pages@v4

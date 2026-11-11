@@ -1,6 +1,6 @@
 # Painel de Publicações DOE-PB GEDIV
 
-Observatório automatizado das publicações do Diário Oficial do Estado da Paraíba relacionadas à
+Painel automatizado das publicações do Diário Oficial do Estado da Paraíba relacionadas à
 Gerência Executiva de Concessão de Direitos e Vantagens (GEDIV/SEAD-PB).
 
 Dois eixos: **Progressão Funcional** (modalidades Horizontal e Vertical, por grupo do PCCR) e **Tempo de Serviço/Contribuição** (sete subcategorias).
@@ -8,7 +8,7 @@ Dois eixos: **Progressão Funcional** (modalidades Horizontal e Vertical, por gr
 Este é o repositório oficial. Dos projetos anteriores (GEMINI-2, V2) foram aproveitadas regras,
 formatos e o layout aprovado do painel; ver `docs/07`.
 
-## Situação (10/11/2026, versão 0.5.0)
+## Situação (10/11/2026, versão 0.6.0)
 
 O fluxo completo está implementado e foi executado de ponta a ponta com documentos sintéticos e,
 em 10/11/2026, com **quatro PDFs oficiais** (edições de 01, 02, 03 e 06/10/2026 — ver [docs/08](docs/08-validacao-com-pdf-oficial.md)):

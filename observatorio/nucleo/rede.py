@@ -17,7 +17,7 @@ import urllib.request
 import urllib.robotparser
 from dataclasses import dataclass, field
 
-AGENTE = "ObservatorioGEDIV/0.1 (+https://github.com/gedivseadpb-boop/Observat-rio-GEDIV-CLAUDE)"
+AGENTE = "PainelGEDIV/0.6 (+https://github.com/gedivseadpb-boop/Observat-rio-GEDIV-CLAUDE)"
 _SEGUROS = "/%@:+,;=~!$&'()*-._"
 
 

@@ -196,3 +196,30 @@ class TesteContingenciaEDesistencia(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TesteBarreiraDaDistribuicao(unittest.TestCase):
+    def setUp(self):
+        import importlib.util
+        caminho = Path(__file__).resolve().parents[1] / "implantacao" / "scripts" / "verificar_distribuicao.py"
+        if not caminho.is_file():
+            self.skipTest("script de verificação ausente")
+        spec = importlib.util.spec_from_file_location("verificar_distribuicao", caminho)
+        self.modulo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.modulo)
+
+    def test_arvore_atual_nao_tem_nada_que_nao_deva_ser_publico(self):
+        self.assertEqual(self.modulo.verificar(Path(__file__).resolve().parents[1]), [])
+
+    def test_barreira_detecta_o_que_deve_detectar(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as pasta:
+            raiz = Path(pasta)
+            (raiz / "ok.md").write_text("processo sintético SAD-PSE-2026/90001 de PESSOA FICTICIA", encoding="utf-8")
+            (raiz / "a.md").write_text("contato: fulano.exemplo@" + "gmail.com", encoding="utf-8")
+            (raiz / "b.md").write_text("processo SAD-PSE-2026/" + "23456 de alguém", encoding="utf-8")
+            (raiz / "c.md").write_text("CPF 123.456." + "789-01", encoding="utf-8")
+            (raiz / "d.md").write_text("https://drive.google.com/drive/folders/" + "A" * 28, encoding="utf-8")
+            (raiz / "banco.sqlite3").write_bytes(b"x")
+            (raiz / "diario.pdf").write_bytes(b"%PDF-")
+            achados = sorted(a.split(":")[0] for a in self.modulo.verificar(raiz))
+            self.assertEqual(achados, ["a.md", "b.md", "banco.sqlite3", "c.md", "d.md", "diario.pdf"])
