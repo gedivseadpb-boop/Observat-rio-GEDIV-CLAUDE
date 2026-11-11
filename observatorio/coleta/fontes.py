@@ -164,4 +164,68 @@ class CGE:
         return [url]
 
 
+class Wayback:
+    """CONTINGÊNCIA: cópias das edições guardadas no arquivo público da internet (Wayback Machine).
+
+    Não é fonte oficial. Serve apenas quando as fontes oficiais não aceitam conexão do executor: lê, no
+    índice público do arquivo, quais PDFs do endereço oficial foram arquivados e baixa a cópia sem alterações.
+    A cobertura depende do que o arquivo guardou; toda publicação obtida assim fica registrada com a fonte
+    "wayback" e deve ser confirmada pelo SHA-256 quando a fonte oficial estiver acessível.
+
+    SITUAÇÃO: testada somente em simulação. O formato do índice segue a documentação pública do serviço.
+    """
+
+    sigla = "wayback"
+    PREFIXO = re.compile(r"^https://web\.archive\.org/web/\d{14}id_/(https?://.+)$")
+
+    def __init__(self, base: str = "https://web.archive.org", oficial: AUniao | None = None):
+        self.base = base.rstrip("/")
+        self.servidor = urllib.parse.urlsplit(self.base).netloc
+        self.servidores = frozenset({self.servidor})
+        self.oficial = oficial or AUniao()
+
+    def url_mes(self, ano: int, mes: int) -> str:
+        pasta = urllib.parse.urlsplit(self.oficial.url_mes(ano, mes))
+        alvo = urllib.parse.quote(f"{pasta.netloc}{pasta.path}/*", safe="/*.-")
+        return (f"{self.base}/cdx/search/cdx?url={alvo}&output=json&fl=timestamp,original,mimetype,statuscode,digest"
+                "&filter=statuscode:200&collapse=digest&limit=2000")
+
+    def extrair(self, corpo: str, url_pagina: str) -> tuple[list[Item], list[str]]:
+        import json
+        try:
+            linhas = json.loads(corpo) if corpo.strip() else []
+        except ValueError:
+            raise ValueError("resposta do índice do arquivo não é JSON")
+        itens: dict[str, Item] = {}
+        for linha in linhas[1:] if linhas and linhas[0] and linhas[0][0] == "timestamp" else linhas:
+            if len(linha) < 3 or not re.fullmatch(r"\d{14}", str(linha[0])):
+                continue
+            momento, original, tipo = linha[0], str(linha[1]), str(linha[2])
+            caminho = urllib.parse.urlsplit(original).path
+            corte = caminho.lower().find(".pdf")
+            if corte < 0 or "/servicos/doe/" not in caminho.lower() or "html" in tipo:
+                continue
+            canonica = f"https://{self.oficial.servidor}{caminho[:corte + 4]}"
+            nome = urllib.parse.unquote(canonica.rsplit("/", 1)[-1])
+            ordem = _ORDEM.search(nome)
+            # A cópia mais recente de cada endereço oficial; "id_" pede o arquivo original, sem moldura.
+            anterior = itens.get(canonica)
+            url = f"{self.base}/web/{momento}id_/{canonica}"
+            if anterior is None or url > anterior.url:
+                itens[canonica] = Item(self.sigla, url, data_do_nome(nome), tipo_do_nome(nome),
+                                       int(ordem.group(1)) if ordem else 0, f"cópia arquivada em {momento[:8]}")
+        return list(itens.values()), []
+
+    def enderecos_download(self, url: str) -> list[str]:
+        return [url]
+
+    @classmethod
+    def endereco_oficial(cls, url: str) -> str | None:
+        achado = cls.PREFIXO.match(url)
+        return achado.group(1) if achado else None
+
+
 FONTES = {"auniao": AUniao, "cge": CGE}
+FONTES_OFICIAIS = ("auniao", "cge")
+# Fora de FONTES de propósito: a contingência só entra quando pedida (rotina de atualização com --contingencia).
+FONTE_DE_CONTINGENCIA = Wayback

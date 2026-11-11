@@ -30,7 +30,21 @@
   let token = '', catalogo = null, P = null, outras = [];
   try { token = sessionStorage.getItem('gediv_token') || ''; } catch (e) { /* armazenamento indisponível */ }
 
+  /* Site público estático: não há servidor; a projeção é calculada aqui, a partir de dados.json. */
+  let dadosEstaticos = null;
+  async function apiEstatica(caminho) {
+    if (!dadosEstaticos) { const r = await fetch('dados.json', { cache: 'no-store' }); if (!r.ok) throw new Error('dados.json indisponível'); dadosEstaticos = await r.json(); }
+    const [rota, consultaTexto] = caminho.split('?'), bruto = Object.fromEntries(new URLSearchParams(consultaTexto || ''));
+    let corpo;
+    if (rota === '/api/catalogo') corpo = dadosEstaticos.catalogo;
+    else if (rota === '/api/painel') corpo = window.PainelEstatico.painel(dadosEstaticos, bruto);
+    else if (rota === '/api/outras') corpo = { itens: dadosEstaticos.outras };
+    else { const erro = new Error('Função restrita: disponível somente no Painel da gerência.'); erro.status = 404; throw erro; }
+    return { ok: true, json: async () => corpo };
+  }
+
   async function api(caminho, opcoes = {}) {
+    if (window.PAINEL_ESTATICO) return apiEstatica(caminho);
     const cab = Object.assign({}, opcoes.headers || {});
     if (token) cab.Authorization = 'Bearer ' + token;
     const r = await fetch(caminho, Object.assign({}, opcoes, { headers: cab, cache: 'no-store' }));
@@ -62,7 +76,7 @@
       if (S.visao === 'outras') outras = (await (await api('/api/outras')).json()).itens;
       desenhar();
     } catch (e) {
-      if (e.status === 403 || e.status === 401) { sair(false); return carregar(); }
+      if (!window.PAINEL_ESTATICO && (e.status === 403 || e.status === 401)) { sair(false); return carregar(); }
       aviso('Não foi possível carregar os dados: ' + e.message, 'erro');
     } finally { $('#btnAtualizar').disabled = false; }
   }
@@ -104,7 +118,7 @@
     const m = P.meta, cob = m.cobertura;
     $('#situacaoTitulo').textContent = m.dados_individuais ? 'Gerência · ' + m.rotulo : 'Consulta pública · agregados conferidos';
     $('#situacaoDetalhe').textContent = cob.edicoes_no_acervo ? `${cob.edicoes_no_acervo} edição(ões) · ${dataBR(cob.primeira_data)} a ${dataBR(cob.ultima_data)}` : 'Nenhuma edição carregada';
-    $('#btnAcesso').textContent = m.dados_individuais ? 'Gerência (sair)' : 'Acesso da gerência';
+    if (!window.PAINEL_ESTATICO) $('#btnAcesso').textContent = m.dados_individuais ? 'Gerência (sair)' : 'Acesso da gerência';
     const ue = cob.ultima_execucao_da_rotina;
     $('#rodape').textContent = `${cob.parecer} ${ue ? 'Última execução da rotina de atualização: ' + (ue.concluida_em || 'em andamento') + ' — ' + (ue.veredito || 'sem veredito') + '.' : 'A rotina automática de atualização nunca foi executada nesta base.'} Regras ${m.versao_regras}.`;
     const pend = P.apoio.decisoes_pendentes;
@@ -440,7 +454,7 @@
   $('#modoProcesso').onclick = () => { S.modo = 'processo'; S.pagina = 0; S.selecionado = null; tabela(); detalhes(); };
   $('#pgAnt').onclick = () => { S.pagina--; tabela(); }; $('#pgProx').onclick = () => { S.pagina++; tabela(); };
   $('#btnTelaCheia').onclick = () => { const c = document.querySelector('.explorador'); if (document.fullscreenElement) document.exitFullscreen(); else if (c.requestFullscreen) c.requestFullscreen().catch(() => c.classList.toggle('cheia')); else c.classList.toggle('cheia'); };
-  $('#btnAcesso').onclick = () => { $('#erroAcesso').textContent = ''; $('#btnSair').hidden = !token; $('#dlgAcesso').showModal(); };
+  if (!window.PAINEL_ESTATICO) $('#btnAcesso').onclick = () => { $('#erroAcesso').textContent = ''; $('#btnSair').hidden = !token; $('#dlgAcesso').showModal(); };
   $('#btnEntrar').onclick = entrar; $('#btnSair').onclick = () => { $('#dlgAcesso').close(); sair(); };
   $('#campoToken').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); entrar(); } });
   $('#btnConfirmarRevisao').onclick = confirmarRevisao;

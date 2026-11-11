@@ -514,10 +514,20 @@ class Banco:
 
     def url_oficial(self, sha256: str) -> str | None:
         """Endereço oficial (https) de onde o arquivo veio, se conhecido. Importação manual sem endereço: None."""
-        for origem in self.origens(sha256):
-            if str(origem["url"]).startswith("https://"):
-                return origem["url"]
+        origens = [str(o["url"]) for o in self.origens(sha256) if str(o["url"]).startswith("https://")]
+        for url in origens:
+            if "://web.archive.org/" not in url:
+                return url
+        for url in origens:                       # só há cópia arquivada: o endereço oficial é o que ela guardou
+            partes = url.split("id_/", 1)
+            if len(partes) == 2 and partes[1].startswith("https://"):
+                return partes[1]
         return None
+
+    def so_copia_arquivada(self, sha256: str) -> bool:
+        """O arquivo só foi obtido do arquivo público da internet (contingência), nunca de fonte oficial."""
+        fontes = {o["fonte"] for o in self.origens(sha256)}
+        return bool(fontes) and fontes <= {"wayback"}
 
     def arquivos_sem_classificacao(self, gerencia: str, versao_regras: str):
         return self.con.execute(

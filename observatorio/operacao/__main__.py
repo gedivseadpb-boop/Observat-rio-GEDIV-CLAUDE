@@ -25,21 +25,33 @@ from . import fluxo
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="observatorio.operacao", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("comando", choices=["executar", "demonstracao", "validar-real", "atualizar"])
+    ap.add_argument("comando", choices=["executar", "demonstracao", "validar-real", "atualizar", "cobertura", "publicar", "ciclo"])
     ap.add_argument("origem", nargs="?")
     ap.add_argument("--dados", default="dados")
     ap.add_argument("--data", type=date.fromisoformat)
     ap.add_argument("--url")
     ap.add_argument("--inicio", type=date.fromisoformat, default=date(2025, 1, 1), help="atualizar: início do histórico")
     ap.add_argument("--lotes", type=int, default=1, help="atualizar: lotes históricos por fonte nesta execução")
+    ap.add_argument("--contingencia", action="store_true",
+                    help="atualizar/ciclo: se nenhuma fonte oficial aceitar conexão, tenta cópias do arquivo público da internet")
+    ap.add_argument("--site", help="ciclo/publicar: pasta onde gravar o site público estático")
+    ap.add_argument("--relatorio", help="ciclo/cobertura: pasta onde gravar cobertura.json e cobertura.md")
     ap.add_argument("--saida", help="validar-real: arquivo JSON do relatório sem dados pessoais")
     ap.add_argument("--amostra", help="validar-real: arquivo de texto PRIVADO para a conferência humana")
     a = ap.parse_args(argv)
     if a.comando == "atualizar":
         from . import atualizacao
-        resumo = atualizacao.atualizar(a.dados, a.inicio, lotes_por_fonte=max(1, min(a.lotes, 10)))
+        resumo = atualizacao.atualizar(a.dados, a.inicio, lotes_por_fonte=max(1, min(a.lotes, 10)), contingencia=a.contingencia)
         print(json.dumps(resumo, ensure_ascii=False, indent=2))
         return 0 if resumo["veredito"] == "ATUALIZADO" else 3
+    if a.comando in ("cobertura", "publicar", "ciclo"):
+        from . import ciclo
+        resumo = ciclo.executar(a.dados, a.inicio, etapas={"cobertura": ("cobertura",), "publicar": ("cobertura", "publicar"),
+                                                           "ciclo": ("atualizar", "cobertura", "publicar")}[a.comando],
+                                lotes_por_fonte=max(1, min(a.lotes, 10)), contingencia=a.contingencia, pasta_site=a.site,
+                                pasta_relatorio=a.relatorio)
+        print(json.dumps(resumo, ensure_ascii=False, indent=2))
+        return 0 if resumo.get("veredito") in (None, "ATUALIZADO") else 3
     if a.comando == "validar-real":
         from . import validacao_real
         if not a.origem or not a.data:
