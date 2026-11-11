@@ -106,7 +106,8 @@ def linhas_decisoes(projecao: dict) -> list[list]:
     subs = {s.codigo: f"{s.codigo} · {s.nome}" for s in C.SUBCATEGORIAS}
     saida = [CABECALHO_DECISOES]
     for l in projecao["linhas"]:
-        saida.append([l["data"], l["resenha"], l["pagina"], _nome(C.EIXOS, l["eixo"]), _nome(C.MODALIDADES, l["modalidade"]),
+        eixo = _nome(C.EIXOS, l["eixo"]) or (f"Fora dos dois eixos — tema candidato: {C.TEMAS_CANDIDATOS.get(l.get('tema_candidato'), 'não classificado')}")
+        saida.append([l["data"], l["resenha"], l["pagina"], eixo, _nome(C.MODALIDADES, l["modalidade"]),
                       _nome(C.CONDICOES, l["condicao"]), _nome(grupos, l["grupo"]) or ("Não informado" if l["eixo"] == C.PROGRESSAO else ""),
                       _nome(subs, l["subcategoria"]), l["processo"], l["servidor"], l["matricula"], l["lotacao"], l["cargo"],
                       _detalhe(l["detalhe"]), _nome(C.RESULTADOS, l["resultado"]), l["natureza"], l["vinculo"], l["validacao"],
@@ -121,7 +122,9 @@ def planilha(projecao: dict) -> bytes:
     atos = [["Data", "Resenha", "Página", "Eixo", "Modalidade", "Grupo", "Subcategoria", "Decisões", "Deferidos", "Indeferidos",
              "Vínculo GEDIV", "Refeito", "Tornado sem efeito", "Fonte oficial", "ID do ato"]]
     for r in projecao["resenhas"]:
-        atos.append([r["data"], r["resenha"], r["pagina"], _nome(C.EIXOS, r["eixo"]), _nome(C.MODALIDADES, r["modalidade"]), r["grupo"],
+        atos.append([r["data"], r["resenha"], r["pagina"],
+                     _nome(C.EIXOS, r["eixo"]) or f"Fora dos dois eixos — tema candidato: {C.TEMAS_CANDIDATOS.get(r.get('tema_candidato'), 'não classificado')}",
+                     _nome(C.MODALIDADES, r["modalidade"]), r["grupo"],
                      r["subcategoria"], r["decisoes"], r["deferido"], r["indeferido"], r["vinculo"], "SIM" if r["refeito"] else "NÃO",
                      "SIM" if r["sem_efeito"] else "NÃO", r["url_oficial"] or "não informado", r["ato_id"]])
     eventos = [["Data do evento", "Tipo", "Subtipo", "Ato modificador", "Página", "Resenhas citadas", "Estado do vínculo",
@@ -137,7 +140,7 @@ def planilha(projecao: dict) -> bytes:
     metadados = [["Campo", "Valor"], ["Sistema", meta["sistema"]], ["Situação dos dados", meta["rotulo"]],
                  ["Gerado em (UTC)", datetime.now(timezone.utc).isoformat(timespec="seconds")],
                  ["Versão do dicionário de regras", meta["versao_regras"]], ["Filtros", json.dumps(f, ensure_ascii=False)],
-                 ["Cartão selecionado", meta["cartao"] or "nenhum"], ["Cobertura", cob["parecer"]],
+                 ["Universo", meta["universo"]], ["Cartão selecionado", meta["cartao"] or "nenhum"], ["Cobertura", cob["parecer"]],
                  ["Edições no acervo", cob["edicoes_no_acervo"]], ["Edições com pendência de leitura", cob["edicoes_com_pendencia_de_leitura"]],
                  ["Período das edições", f"{cob['primeira_data'] or '—'} a {cob['ultima_data'] or '—'}"],
                  ["Fonte", "Diário Oficial do Estado da Paraíba"],

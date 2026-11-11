@@ -6,6 +6,8 @@
     python -m observatorio.operacao validar-real ARQUIVO.pdf --data AAAA-MM-DD --url URL_OFICIAL --saida relatorio.json --amostra amostra.txt
         validação com PDF OFICIAL: executa o fluxo e grava um relatório SEM dados pessoais (versionável)
         e, se pedido, uma amostra PRIVADA para a conferência humana contra o PDF
+    python -m observatorio.operacao atualizar --dados PASTA [--inicio 2025-01-01] [--lotes 3]
+        rotina para agendador de servidor: descobre, baixa em lotes, lê e classifica (nunca confere nada)
     python -m observatorio.operacao demonstracao --dados dados-demo
         cria uma base de DEMONSTRAÇÃO com documentos SINTÉTICOS (pessoas e processos fictícios)
 
@@ -23,14 +25,21 @@ from . import fluxo
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="observatorio.operacao", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("comando", choices=["executar", "demonstracao", "validar-real"])
+    ap.add_argument("comando", choices=["executar", "demonstracao", "validar-real", "atualizar"])
     ap.add_argument("origem", nargs="?")
     ap.add_argument("--dados", default="dados")
     ap.add_argument("--data", type=date.fromisoformat)
     ap.add_argument("--url")
+    ap.add_argument("--inicio", type=date.fromisoformat, default=date(2025, 1, 1), help="atualizar: início do histórico")
+    ap.add_argument("--lotes", type=int, default=1, help="atualizar: lotes históricos por fonte nesta execução")
     ap.add_argument("--saida", help="validar-real: arquivo JSON do relatório sem dados pessoais")
     ap.add_argument("--amostra", help="validar-real: arquivo de texto PRIVADO para a conferência humana")
     a = ap.parse_args(argv)
+    if a.comando == "atualizar":
+        from . import atualizacao
+        resumo = atualizacao.atualizar(a.dados, a.inicio, lotes_por_fonte=max(1, min(a.lotes, 10)))
+        print(json.dumps(resumo, ensure_ascii=False, indent=2))
+        return 0 if resumo["veredito"] == "ATUALIZADO" else 3
     if a.comando == "validar-real":
         from . import validacao_real
         if not a.origem or not a.data:

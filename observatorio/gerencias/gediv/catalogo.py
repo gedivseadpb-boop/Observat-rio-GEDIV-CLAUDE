@@ -15,7 +15,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-VERSAO_REGRAS = "gediv-2026.11.10-1"
+VERSAO_REGRAS = "gediv-2026.11.11-1"
 
 PROGRESSAO = "PROGRESSAO"
 TEMPO = "TEMPO_SERVICO"
@@ -126,6 +126,21 @@ CONCEITOS_CANDIDATOS = (
     ("Certidão de Tempo", r"CERTIDAO\s+DE\s+TEMPO"),
 )
 
+# Temas candidatos PRESERVADOS: o ato e suas decisões são extraídos e guardados como pendentes, numa visão
+# própria do painel, FORA dos dois eixos e fora dos sete indicadores dos eixos. Não é uma oitava subcategoria:
+# o enquadramento do Abono de Permanência aguarda decisão da GEDIV (registro de decisões, DEC-013).
+ABONO = "ABONO_PERMANENCIA"
+TEMAS_CANDIDATOS = {ABONO: "Abono de Permanência"}
+_PADROES_TEMAS = {ABONO: r"ABONO\s+D[EA]\s+PERMANENCIA"}
+
+
+def identificar_tema_candidato(preambulo_normalizado: str) -> str | None:
+    for codigo, padrao in _PADROES_TEMAS.items():
+        if re.search(padrao, preambulo_normalizado):
+            return codigo
+    return None
+
+
 # Alterações de publicação (dimensão B) e quais contam para o indicador REFEITOS (dimensão C).
 ORIGINAL = "ORIGINAL"
 RETIFICACAO, CORRECAO, REPUBLICACAO, SEM_EFEITO = "RETIFICACAO", "CORRECAO", "REPUBLICACAO", "TORNADO_SEM_EFEITO"
@@ -171,4 +186,7 @@ def como_dicionario() -> dict:
         "subcategorias": [{"codigo": s.codigo, "nome": s.nome} for s in SUBCATEGORIAS],
         "alteracoes": [{"codigo": c, "nome": n} for c, n in ALTERACOES.items()],
         "outras": [{"codigo": c, "nome": n} for c, n in OUTRAS.items()],
+        "temas_candidatos": [{"codigo": c, "nome": n, "estado": CANDIDATA,
+                              "observacao": "Fora dos dois eixos; enquadramento aguarda decisão da GEDIV."}
+                             for c, n in TEMAS_CANDIDATOS.items()],
     }

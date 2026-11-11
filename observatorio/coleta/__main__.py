@@ -2,7 +2,7 @@
 
 Sequência normal de uso (cada passo pode ser repetido e retomado):
 
-    python -m observatorio.coleta descobrir --inicio 2026-01-01     # lê as listagens mensais
+    python -m observatorio.coleta descobrir --inicio 2025-01-01     # lê as listagens mensais (histórico desde 01/01/2025)
     python -m observatorio.coleta piloto --fonte auniao              # até 5 edições de datas diferentes
     python -m observatorio.coleta piloto --fonte cge
     python -m observatorio.coleta lote --fonte auniao                # 1 lote histórico de até 10
@@ -11,7 +11,7 @@ Sequência normal de uso (cada passo pode ser repetido e retomado):
 
 Outros comandos:
 
-    python -m observatorio.coleta inventario --inicio 2026-01-01     # cobertura dia a dia
+    python -m observatorio.coleta inventario --inicio 2025-01-01     # cobertura dia a dia
     python -m observatorio.coleta importar ARQUIVO.pdf [--data AAAA-MM-DD] [--url URL_OFICIAL]
     python -m observatorio.coleta importar PASTA                     # todos os PDFs da pasta
     python -m observatorio.coleta conferir                           # reconfere o SHA-256 do acervo
@@ -47,7 +47,7 @@ def main(argv=None) -> int:
     ap.add_argument("comando", choices=COMANDOS)
     ap.add_argument("arquivo", nargs="?")
     ap.add_argument("--dados", default="dados", help="pasta local (fora do Git) com o banco e o acervo")
-    ap.add_argument("--inicio", type=date.fromisoformat, default=date(2026, 1, 1))
+    ap.add_argument("--inicio", type=date.fromisoformat, default=date(2025, 1, 1))
     ap.add_argument("--fim", type=date.fromisoformat, default=date.today())
     ap.add_argument("--fonte", action="append", choices=sorted(FONTES))
     ap.add_argument("--refazer", action="store_true", help="descobrir: relê também os meses já varridos")

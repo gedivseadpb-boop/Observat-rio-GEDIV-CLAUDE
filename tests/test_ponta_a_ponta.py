@@ -40,8 +40,8 @@ class TesteFluxoCompleto(unittest.TestCase):
     def test_1_pdfs_sao_lidos_por_colunas_e_classificados(self):
         self.assertEqual(self.resumo["leitura"], {"LIDA": 3, "LIDA_COM_PENDENCIAS": 0, "ERRO": 0, "na_fila": 0})
         c = self.resumo["classificacao"]
-        # 13 resenhas + 1 portaria; 56 linhas decisórias; 3 resenhas de outra gerência descartadas.
-        self.assertEqual((c["arquivos"], c["atos"], c["decisoes"], c["eventos"], c["descartados"]), (3, 14, 56, 2, 3))
+        # 13 resenhas dos dois eixos + 2 de abono (tema candidato) + 1 portaria; 59 linhas decisórias; 3 de outra gerência descartadas.
+        self.assertEqual((c["arquivos"], c["atos"], c["decisoes"], c["eventos"], c["descartados"]), (3, 16, 59, 2, 3))
         banco = self.banco()
         self.assertEqual(banco.con.execute("SELECT COUNT(*) FROM pagina WHERE colunas = 2").fetchone()[0], 2)
         self.assertEqual(banco.con.execute("SELECT COUNT(*) FROM decisao WHERE validacao <> 'PENDENTE'").fetchone()[0], 0)
@@ -51,7 +51,7 @@ class TesteFluxoCompleto(unittest.TestCase):
 
     def test_2_cada_resenha_tem_a_quantidade_esperada_de_decisoes(self):
         esperado = {"801/2026": 6, "802/2026": 8, "803/2026": 3, "804/2026": 3, "805/2026": 5, "811/2026": 4, "812/2026": 7,
-                    "813/2026": 1, "814/2026": 4, "815/2026": 4, "821/2026": 3, "822/2026": 2}
+                    "813/2026": 1, "814/2026": 4, "815/2026": 4, "816/2026": 2, "821/2026": 3, "822/2026": 2, "823/2026": 1}
         achado = dict(self.banco().con.execute(
             "SELECT a.numero, COUNT(d.id) FROM ato a JOIN decisao d ON d.ato_id = a.id WHERE a.natureza = 'ORIGINAL' GROUP BY a.numero"))
         self.assertEqual(achado, esperado)
@@ -61,7 +61,7 @@ class TesteFluxoCompleto(unittest.TestCase):
         demonstracao.criar(self.pasta, conferir=False)
         repetido = fluxo.executar(self.pasta)
         self.assertEqual((repetido["leitura"]["LIDA"], repetido["classificacao"]["arquivos"]), (0, 0))
-        self.assertEqual(sum(repetido["situacao"]["decisoes"].values()), 56)
+        self.assertEqual(sum(repetido["situacao"]["decisoes"].values()), 59)
 
     def test_4_revisao_e_api_entregam_os_sete_indicadores(self):
         from observatorio.operacao import demonstracao
@@ -75,7 +75,8 @@ class TesteFluxoCompleto(unittest.TestCase):
             dados = json.loads(r.read())
         self.assertEqual(dados["indicadores"], {"processos": 45, "resenhas": 10, "decisoes": 45, "deferidos": 38, "indeferidos": 7,
                                                 "refeitos": 1, "sem_efeito": 1})
-        self.assertEqual((dados["apoio"]["decisoes_pendentes"], dados["linhas"]), (11, []))
+        self.assertEqual((dados["apoio"]["decisoes_pendentes"], dados["linhas"]), (12, []))
+        self.assertEqual(dados["apoio"]["temas_candidatos"]["ABONO_PERMANENCIA"], {"nome": "Abono de Permanência", "pendentes": 1, "conferidas": 2})
         self.assertEqual({g["grupo"] for g in dados["series"]["por_grupo"]}, {"MAG", "SAUDE", "GAJ", "FAP", "AST", "TEC-ADM"})
         pedido = urllib.request.Request(f"http://127.0.0.1:{servidor.server_address[1]}/api/pdf/" +
                                         self.banco().con.execute("SELECT sha256 FROM arquivo").fetchone()[0],

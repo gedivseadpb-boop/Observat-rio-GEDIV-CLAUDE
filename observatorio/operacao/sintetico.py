@@ -59,6 +59,16 @@ def resenha_tempo(numero: int, expediente: str, tema: str, inicio: int, quantida
     return linhas + ["PUBLIQUE-SE"]
 
 
+def resenha_abono(numero: int, expediente: str, inicio: int, quantidade: int) -> list[str]:
+    """Abono de Permanência: tema candidato, fora dos dois eixos."""
+    linhas = [f"{_SEAD} RESENHA Nº : {numero}/2026", f"{_DEREH} EXPEDIENTE DO DIA : {expediente}", _GEDIV,
+              "O DIRETOR EXECUTIVO DE RECURSOS HUMANOS resolve DEFERIR os seguintes processos de ABONO DE PERMANÊNCIA:",
+              "Lotacao Nº Processo Matricula Nome"]
+    for i in range(inicio, inicio + quantidade):
+        linhas.append(f"SEC.EST.SAUDE {processo(i)} 9{i:06d} {pessoa(i)}")
+    return linhas + ["PUBLIQUE-SE"]
+
+
 def portaria_sem_efeito(numero: int, resenha: int, n_processo: int) -> list[str]:
     return [f"Portaria nº {numero:03d}/2026- DEREH João Pessoa, 14 de outubro de 2026",
             "O DIRETOR EXECUTIVO DE RECURSOS HUMANOS, por delegação de competência que lhe foi outorgada,",

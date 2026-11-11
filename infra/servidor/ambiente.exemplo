@@ -1,0 +1,3 @@
+# Copiar para /srv/gediv/ambiente (permissão 600) e trocar o valor. NUNCA versionar o arquivo real.
+# Gere com:  python -c "import secrets; print(secrets.token_urlsafe(32))"
+GEDIV_TOKEN_GERENCIA=TROQUE-POR-UMA-CREDENCIAL-ALEATORIA-DE-32-CARACTERES

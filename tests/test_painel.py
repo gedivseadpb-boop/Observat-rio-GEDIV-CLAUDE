@@ -208,7 +208,7 @@ class TesteIndicadores(Base):
         self.assertIsNone(linhas["905/2026"]["url_oficial"])           # importação manual: endereço não é inventado
 
     def test_outras_publicacoes(self):
-        carregar(self.banco, "d", "2026-10-09", T.ABONO + "\n" + T.REPUBLICACAO)
+        carregar(self.banco, "d", "2026-10-09", T.ABONO.replace("ABONO DE PERMANÊNCIA", "AUXÍLIO QUALQUER") + "\n" + T.REPUBLICACAO)
         processo.classificar_pendentes(self.banco)
         tipos = sorted(o["tipo"] for o in indicadores.outras_publicacoes(self.banco, GER))
         self.assertEqual(tipos, ["REPUBLICADO_POR_INCORRECAO", "TEMA_FORA_DOS_EIXOS"])

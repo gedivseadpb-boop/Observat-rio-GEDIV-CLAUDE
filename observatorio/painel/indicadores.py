@@ -52,6 +52,8 @@ def normalizar_filtros(bruto: dict, perfil: str) -> dict:
         "resultado": bruto.get("resultado") if bruto.get("resultado") in C.RESULTADOS else None,
         "vinculo": bruto.get("vinculo") if bruto.get("vinculo") in ("EXPRESSO", "NAO_EXPRESSO") else None,
         "cartao": bruto.get("cartao") if bruto.get("cartao") in CARTOES else None,
+        # Tema candidato (Abono de Permanência): visão separada, nunca misturada aos dois eixos.
+        "tema": bruto.get("tema") if bruto.get("tema") in C.TEMAS_CANDIDATOS else None,
         "busca": (bruto.get("busca") or "").strip()[:80] or None,
     }
     if perfil != GERENCIA_PERFIL:               # sem autorização: só agregados conferidos, sem busca individual
@@ -64,7 +66,7 @@ def _linhas(banco: Banco) -> list[dict]:
         "SELECT d.id, d.ato_id, d.sha256, d.pagina, d.processo, d.servidor, d.matricula, d.lotacao, d.cargo, d.detalhe, "
         "d.resultado, d.trecho, d.validacao, d.revisor, d.revisado_em, d.justificativa, a.numero AS resenha, a.sufixo, a.tipo, "
         "a.data_publicacao AS data, a.data_expediente, a.vinculo, a.natureza, a.eixo, a.modalidade, a.condicao, a.grupo, "
-        "a.grupo_expressao, a.subcategoria, a.pendencias FROM decisao d JOIN ato a ON a.id = d.ato_id WHERE a.gerencia = 'GEDIV' "
+        "a.grupo_expressao, a.subcategoria, a.pendencias, a.tema_candidato FROM decisao d JOIN ato a ON a.id = d.ato_id WHERE a.gerencia = 'GEDIV' "
         "ORDER BY a.data_publicacao DESC, a.pagina, d.rowid")
     linhas = []
     for l in consulta:
@@ -76,6 +78,12 @@ def _linhas(banco: Banco) -> list[dict]:
 
 
 def _passa(linha: dict, f: dict) -> bool:
+    # Sem "tema", o universo são os dois eixos; com "tema", somente os atos daquele tema candidato.
+    if f["tema"]:
+        if linha["eixo"] is not None or linha["tema_candidato"] != f["tema"]:
+            return False
+    elif linha["eixo"] is None:
+        return False
     if f["eixo"] and linha["eixo"] != f["eixo"]:
         return False
     # Filtros de uma dimensão são neutros para o eixo ao qual ela não se aplica... a menos que o eixo
@@ -119,11 +127,24 @@ def cobertura(banco: Banco) -> dict:
         "paginas_com_pendencia": um("SELECT COUNT(*) FROM pagina WHERE qualidade NOT IN ('OK', 'VAZIA')"),
         "primeira_data": datas[0], "ultima_data": datas[1],
         "ultima_atualizacao": um("SELECT MAX(concluida_em) FROM classificacao"),
+        "ultima_execucao_da_rotina": _ultima_execucao(banco),
         "completa": False,
         "parecer": ("Nenhuma edição carregada." if not edicoes else
                     f"Cobertura parcial: {edicoes} edição(ões) no acervo. O inventário completo do período não foi validado; "
                     "ausência de registro nesta base não comprova ausência de publicação."),
     }
+
+
+def _ultima_execucao(banco: Banco) -> dict | None:
+    linha = banco.con.execute("SELECT comando, concluida_em, resumo FROM execucao WHERE comando LIKE 'atualizar %' ORDER BY id DESC LIMIT 1").fetchone()
+    if linha is None:
+        return None
+    try:
+        resumo = json.loads(linha["resumo"] or "{}")
+    except ValueError:
+        resumo = {}
+    return {"concluida_em": linha["concluida_em"], "veredito": resumo.get("veredito"),
+            "fontes": {s: p.get("situacao") for s, p in (resumo.get("fontes") or {}).items()}}
 
 
 def _fonte(banco: Banco, cache: dict, sha: str, pagina) -> dict:
@@ -214,7 +235,8 @@ def painel(banco: Banco, bruto: dict | None = None, perfil: str = PUBLICO) -> di
         r = resenhas.setdefault(l["ato_id"], {
             "ato_id": l["ato_id"], "resenha": l["resenha"], "sufixo": l["sufixo"], "data": l["data"], "pagina": l["pagina"],
             "eixo": l["eixo"], "modalidade": l["modalidade"], "condicao": l["condicao"], "grupo": l["grupo"],
-            "subcategoria": l["subcategoria"], "vinculo": l["vinculo"], "natureza": l["natureza"], "decisoes": 0,
+            "subcategoria": l["subcategoria"], "tema_candidato": l["tema_candidato"], "vinculo": l["vinculo"],
+            "natureza": l["natureza"], "decisoes": 0,
             "deferido": 0, "indeferido": 0, "pendencias": l["pendencias"] if individual else [],
             "refeito": l["ato_id"] in refeitos, "sem_efeito": l["ato_id"] in sem_efeito,
             **(_fonte(banco, cache, l["sha256"], l["pagina"]) if individual else
@@ -227,7 +249,9 @@ def painel(banco: Banco, bruto: dict | None = None, perfil: str = PUBLICO) -> di
     return {
         "meta": {
             "sistema": "Painel de Publicações DOE-PB GEDIV", "versao_regras": C.VERSAO_REGRAS, "perfil": perfil, "escopo": f["escopo"],
-            "preliminar": not conferido,
+            "preliminar": not conferido, "tema": f["tema"],
+            "universo": (f"Tema candidato: {C.TEMAS_CANDIDATOS[f['tema']]} — fora dos dois eixos, aguardando decisão da GEDIV"
+                         if f["tema"] else "Dois eixos: Progressão Funcional e Tempo de Serviço/Contribuição"),
             "rotulo": "Decisões conferidas" if conferido else "Em conferência · dados preliminares, não homologados",
             "dados_individuais": individual, "filtros": f, "cartao": cartao, "cobertura": cob,
         },
@@ -240,6 +264,11 @@ def painel(banco: Banco, bruto: dict | None = None, perfil: str = PUBLICO) -> di
             "decisoes_pendentes": um("SELECT COUNT(*) FROM decisao WHERE validacao = 'PENDENTE'"),
             "decisoes_conferidas": um("SELECT COUNT(*) FROM decisao WHERE validacao = 'CONFERIDO'"),
             "decisoes_rejeitadas": um("SELECT COUNT(*) FROM decisao WHERE validacao = 'REJEITADO'"),
+            "temas_candidatos": {
+                tema: {"nome": nome, "pendentes": sum(l["tema_candidato"] == tema and l["validacao"] == "PENDENTE" for l in todas),
+                       "conferidas": sum(l["tema_candidato"] == tema and l["validacao"] == "CONFERIDO" for l in todas)}
+                for tema, nome in C.TEMAS_CANDIDATOS.items()},
+            "pendentes_em_atos_de_alteracao": sum(l["validacao"] == "PENDENTE" and l["natureza"] != C.ORIGINAL for l in todas),
             "vinculo_nao_expresso_pendente": um(
                 "SELECT COUNT(*) FROM decisao d JOIN ato a ON a.id = d.ato_id WHERE d.validacao = 'PENDENTE' AND a.vinculo <> 'EXPRESSO'"),
         },
@@ -248,7 +277,7 @@ def painel(banco: Banco, bruto: dict | None = None, perfil: str = PUBLICO) -> di
         "linhas": [{**{k: v for k, v in l.items() if k not in ("sha256", "pendencias")}, **_fonte(banco, cache, l["sha256"], l["pagina"]),
                     "refeito": l["ato_id"] in refeitos, "sem_efeito": l["ato_id"] in sem_efeito}
                    for l in recorte] if individual else [],
-        "eventos": [{k: e[k] for k in ("id", "tipo", "subtipo", "data_publicacao", "pagina", "modificador", "estado",
+        "eventos": [{k: e[k] for k in ("id", "ato_id", "tipo", "subtipo", "data_publicacao", "pagina", "modificador", "estado",
                                        "ato_original_id", "ato_sugerido_id", "vinculo", "fundamento")}
                     | {"resenhas_citadas": json.loads(e["resenhas_citadas"] or "[]"),
                        "processos_citados": json.loads(e["processos_citados"] or "[]") if individual else [],

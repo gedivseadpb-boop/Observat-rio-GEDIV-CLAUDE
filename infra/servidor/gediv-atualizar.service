@@ -1,0 +1,19 @@
+# /etc/systemd/system/gediv-atualizar.service — NÃO instalado; exemplo preparado.
+[Unit]
+Description=Painel GEDIV — rotina de atualização (descobrir, baixar, ler, classificar)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=gediv
+WorkingDirectory=/srv/gediv/app
+ExecStart=/srv/gediv/venv/bin/python -m observatorio.operacao atualizar --dados /srv/gediv/dados --lotes 3
+# Código de saída 3 = concluído com pendências (por exemplo, fonte sem acesso): não é falha do serviço.
+SuccessExitStatus=3
+TimeoutStartSec=3h
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/gediv/dados
+PrivateTmp=true

@@ -84,6 +84,7 @@ class Ato:
     resultado: str
     texto: str
     pendencias: list[str] = field(default_factory=list)
+    tema_candidato: str | None = None      # ex.: ABONO_PERMANENCIA — preservado fora dos dois eixos
 
 
 @dataclass
@@ -333,7 +334,7 @@ def _decisoes(ato: Ato, corpo: list[Linha], chave_arquivo: str) -> list[Decisao]
 
 def _tema(preambulo: str) -> dict:
     tema = dict(eixo=None, modalidade=None, condicao=None, grupo=None, grupo_expressao=None, subcategoria=None,
-                candidato=None, pendencias=[])
+                candidato=None, tema_candidato=None, pendencias=[])
     if PAT_PROGRESSAO.search(preambulo):
         tema["eixo"] = C.PROGRESSAO
         h, v = "HORIZONTAL" in preambulo, "VERTICAL" in preambulo
@@ -350,6 +351,7 @@ def _tema(preambulo: str) -> dict:
     if sub:
         tema["eixo"], tema["subcategoria"] = C.TEMPO, sub
         return tema
+    tema["tema_candidato"] = C.identificar_tema_candidato(preambulo)
     for nome, padrao in C.CONCEITOS_CANDIDATOS:
         if re.search(padrao, preambulo):
             tema["candidato"] = nome
@@ -383,16 +385,16 @@ def classificar(paginas, chave_arquivo: str = "") -> Resultado:
                 if tema["eixo"]:
                     resultado.descartados += 1
                 continue
-            if not tema["eixo"] and natureza == C.ORIGINAL:
+            if not tema["eixo"] and natureza == C.ORIGINAL and not tema["tema_candidato"]:
                 continue                                  # ato da DEREH sem tema dos dois eixos: fora do escopo
-            if not tema["eixo"] and not (PAT_PROGRESSAO.search(norm) or C.identificar_subcategoria(norm)):
+            if not tema["eixo"] and not tema["tema_candidato"] and not (PAT_PROGRESSAO.search(norm) or C.identificar_subcategoria(norm)):
                 continue
         vinculo = EXPRESSO if gediv else NAO_EXPRESSO
         pagina = linhas[marco].pagina
         titulo = f"{'Resenha' if tipo == 'RESENHA' else 'Portaria'} nº {numero}"
         trecho = " ".join(l.texto for l in corpo)
 
-        if not tema["eixo"] and natureza == C.ORIGINAL:
+        if not tema["eixo"] and natureza == C.ORIGINAL and not tema["tema_candidato"]:
             # GEDIV comprovada, tema fora dos dois eixos (ou portaria comum): página "Outras publicações".
             chave = "PORTARIA" if tipo == "PORTARIA" else "TEMA_FORA_DOS_EIXOS"
             rotulo = titulo + (f" — {tema['candidato']} (conceito candidato)" if tema["candidato"] else "")
@@ -407,7 +409,11 @@ def classificar(paginas, chave_arquivo: str = "") -> Resultado:
             natureza=natureza, eixo=tema["eixo"], modalidade=tema["modalidade"], condicao=tema["condicao"],
             grupo=tema["grupo"], grupo_expressao=tema["grupo_expressao"], subcategoria=tema["subcategoria"],
             resultado=_merito(preambulo), texto=trecho[:6000], pendencias=list(tema["pendencias"]),
+            tema_candidato=None if tema["eixo"] else tema["tema_candidato"],
         )
+        if ato.tema_candidato:
+            ato.pendencias.append(f"tema candidato ({C.TEMAS_CANDIDATOS[ato.tema_candidato]}): fora dos dois eixos; "
+                                  "enquadramento aguarda decisão da GEDIV")
         if pendencia:
             ato.pendencias.append(pendencia)
         if vinculo == NAO_EXPRESSO:
@@ -425,7 +431,7 @@ def classificar(paginas, chave_arquivo: str = "") -> Resultado:
             if subtipo == "POR_INCORRECAO":
                 resultado.outras.append(Outra(_id(chave_arquivo, "REPUB", numero, pagina), "REPUBLICADO_POR_INCORRECAO", pagina,
                                               titulo, vinculo, trecho[:600]))
-        if tipo == "RESENHA" and ato.eixo:
+        if tipo == "RESENHA" and (ato.eixo or ato.tema_candidato):
             decisoes = _decisoes(ato, corpo, chave_arquivo)
             if not decisoes:
                 ato.pendencias.append("nenhum processo extraído neste ato; exige revisão")

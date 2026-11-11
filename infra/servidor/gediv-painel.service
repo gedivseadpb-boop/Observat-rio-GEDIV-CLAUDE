@@ -1,0 +1,19 @@
+# /etc/systemd/system/gediv-painel.service — NÃO instalado; exemplo preparado.
+[Unit]
+Description=Painel GEDIV — API e dashboard (somente em 127.0.0.1)
+After=network.target
+
+[Service]
+User=gediv
+WorkingDirectory=/srv/gediv/app
+EnvironmentFile=/srv/gediv/ambiente
+ExecStart=/srv/gediv/venv/bin/python -m observatorio.web --dados /srv/gediv/dados --endereco 127.0.0.1 --porta 8000
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/gediv/dados
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

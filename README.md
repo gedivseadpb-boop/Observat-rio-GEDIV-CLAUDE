@@ -8,7 +8,7 @@ Dois eixos: **Progressão Funcional** (modalidades Horizontal e Vertical, por gr
 Este é o repositório oficial. Dos projetos anteriores (GEMINI-2, V2) foram aproveitadas regras,
 formatos e o layout aprovado do painel; ver `docs/07`.
 
-## Situação (10/11/2026, versão 0.4.0)
+## Situação (10/11/2026, versão 0.5.0)
 
 O fluxo completo está implementado e foi executado de ponta a ponta com documentos sintéticos e,
 em 10/11/2026, com **quatro PDFs oficiais** (edições de 01, 02, 03 e 06/10/2026 — ver [docs/08](docs/08-validacao-com-pdf-oficial.md)):
@@ -57,6 +57,7 @@ python -m observatorio.operacao executar PASTA_COM_PDFS      # importa, lê e cl
 python -m observatorio.operacao executar ARQUIVO.pdf --data 2026-11-04 --url URL_OFICIAL
 python -m observatorio.operacao validar-real ARQUIVO.pdf --data 2026-10-02 --url URL --saida relatorio.json --amostra amostra.txt
                                                               # relatório SEM dados pessoais + amostra PRIVADA para conferência
+python -m observatorio.operacao atualizar --dados dados        # rotina para agendador de servidor (histórico desde 01/01/2025)
 python -m observatorio.web                                    # painel; a revisão é feita na própria tela
 ```
 
@@ -102,3 +103,5 @@ O banco (`observatorio.sqlite3`) e os PDFs ficam na pasta `dados/`, que **não**
 6. [Regras consolidadas: eixos, grupos, subcategorias e indicadores](docs/06-regras-consolidadas.md)
 7. [Integração, testes e evidências](docs/07-integracao-testes-e-evidencias.md)
 8. [Validação com PDFs oficiais (10/11/2026)](docs/08-validacao-com-pdf-oficial.md)
+9. [Exposição de dados: exame e solução proposta](docs/09-exposicao-de-dados.md)
+10. [Coleta e atualização remotas (preparado, não testado nas fontes reais)](infra/servidor/README.md)

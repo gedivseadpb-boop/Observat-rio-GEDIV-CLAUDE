@@ -108,11 +108,19 @@ class TesteClassificador(unittest.TestCase):
         r = um(T.OUTRA_SECRETARIA)
         self.assertEqual((r.atos, r.decisoes, r.eventos, r.outras), ([], [], [], []))
 
-    def test_tema_gediv_fora_dos_dois_eixos_nao_vira_decisao(self):
+    def test_abono_de_permanencia_e_preservado_como_tema_candidato_fora_dos_eixos(self):
         r = um(T.ABONO)
+        ato = r.atos[0]
+        self.assertEqual((ato.eixo, ato.subcategoria, ato.grupo, ato.tema_candidato, ato.resultado),
+                         (None, None, None, "ABONO_PERMANENCIA", "DEFERIDO"))       # não é oitava subcategoria
+        self.assertEqual([(d.processo, d.servidor) for d in r.decisoes], [("SAD-PSE-2026/90011", "PESSOA FICTICIA ONZE")])
+        self.assertTrue(any("tema candidato" in p for p in ato.pendencias))
+        self.assertEqual(r.outras, [])
+
+    def test_tema_gediv_sem_eixo_e_sem_tema_candidato_continua_fora(self):
+        r = um(T.ABONO.replace("ABONO DE PERMANÊNCIA", "AUXÍLIO QUALQUER"))
         self.assertEqual((r.atos, r.decisoes), ([], []))
         self.assertEqual(r.outras[0].tipo, "TEMA_FORA_DOS_EIXOS")
-        self.assertIn("Abono de Permanência", r.outras[0].titulo)
 
     def test_portaria_que_torna_sem_efeito_vira_evento_com_as_referencias(self):
         r = um(T.PORTARIA_SEM_EFEITO)

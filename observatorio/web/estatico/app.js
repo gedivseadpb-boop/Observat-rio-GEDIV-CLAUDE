@@ -22,10 +22,10 @@
     refeitos: 'Atos com retificação, correção ou republicação validada · data do evento', sem_efeito: 'Atos tornados sem efeito, com vínculo validado · data do evento'
   };
   const VISOES = {
-    geral: {}, progressao: { eixo: 'PROGRESSAO' }, tempo: { eixo: 'TEMPO_SERVICO' }, dia: {}, historico: {}, alteracoes: {}, outras: {}
+    geral: {}, progressao: { eixo: 'PROGRESSAO' }, tempo: { eixo: 'TEMPO_SERVICO' }, dia: {}, historico: {}, alteracoes: {}, abono: { tema: 'ABONO_PERMANENCIA' }, outras: {}
   };
 
-  const S = { visao: 'geral', escopo: 'conferido', inicio: '', fim: '', eixo: '', modalidade: '', condicao: '', grupo: [], subcategoria: [], resultado: '', vinculo: '', busca: '', cartao: '',
+  const S = { visao: 'geral', tema: '', escopo: 'conferido', inicio: '', fim: '', eixo: '', modalidade: '', condicao: '', grupo: [], subcategoria: [], resultado: '', vinculo: '', busca: '', cartao: '',
     modo: 'resenha', pagina: 0, selecionado: null, tipoOutras: '' };
   let token = '', catalogo = null, P = null, outras = [];
   try { token = sessionStorage.getItem('gediv_token') || ''; } catch (e) { /* armazenamento indisponível */ }
@@ -44,7 +44,7 @@
 
   function consulta() {
     const q = new URLSearchParams();
-    for (const k of ['escopo', 'inicio', 'fim', 'eixo', 'modalidade', 'condicao', 'resultado', 'vinculo', 'busca', 'cartao']) if (S[k]) q.set(k, S[k]);
+    for (const k of ['escopo', 'inicio', 'fim', 'eixo', 'modalidade', 'condicao', 'resultado', 'vinculo', 'busca', 'cartao', 'tema']) if (S[k]) q.set(k, S[k]);
     if (S.grupo.length) q.set('grupo', S.grupo.join(','));
     if (S.subcategoria.length) q.set('subcategoria', S.subcategoria.join(','));
     return q.toString();
@@ -92,6 +92,7 @@
   function nomeGrupo(c) { const g = catalogo.grupos.find(x => x.codigo === c); return g ? g.codigo + ' · ' + g.nome : 'Grupo não informado'; }
   function nomeSub(c) { const s = catalogo.subcategorias.find(x => x.codigo === c); return s ? s.nome : ''; }
   function assunto(l) {
+    if (!l.eixo) return 'Abono de Permanência · tema candidato, fora dos dois eixos';
     if (l.eixo === 'TEMPO_SERVICO') return 'Tempo de Serviço · ' + nomeSub(l.subcategoria);
     return 'Progressão ' + (NOMES.modalidade[l.modalidade] || '(modalidade não informada)') + ' · ' + (l.grupo ? nomeGrupo(l.grupo) : 'grupo não informado');
   }
@@ -104,13 +105,16 @@
     $('#situacaoTitulo').textContent = m.dados_individuais ? 'Gerência · ' + m.rotulo : 'Consulta pública · agregados conferidos';
     $('#situacaoDetalhe').textContent = cob.edicoes_no_acervo ? `${cob.edicoes_no_acervo} edição(ões) · ${dataBR(cob.primeira_data)} a ${dataBR(cob.ultima_data)}` : 'Nenhuma edição carregada';
     $('#btnAcesso').textContent = m.dados_individuais ? 'Gerência (sair)' : 'Acesso da gerência';
-    $('#rodape').textContent = `${cob.parecer} Regras ${m.versao_regras}.`;
+    const ue = cob.ultima_execucao_da_rotina;
+    $('#rodape').textContent = `${cob.parecer} ${ue ? 'Última execução da rotina de atualização: ' + (ue.concluida_em || 'em andamento') + ' — ' + (ue.veredito || 'sem veredito') + '.' : 'A rotina automática de atualização nunca foi executada nesta base.'} Regras ${m.versao_regras}.`;
     const pend = P.apoio.decisoes_pendentes;
     if (m.preliminar) aviso('Dados PRELIMINARES, em conferência: ainda não foram homologados pela GEDIV e não devem ser divulgados como resultado oficial.', 'preliminar');
     else if (!P.apoio.decisoes_conferidas) aviso(`Nenhuma decisão conferida até agora${pend ? ` — há ${pend} candidata(s) aguardando revisão humana` : ''}. Os indicadores só contam registros conferidos.`, 'preliminar');
     else aviso(`Indicadores calculados somente com decisões conferidas (${P.apoio.decisoes_conferidas}). ${pend ? pend + ' candidata(s) ainda aguardam revisão e não estão contadas.' : ''}`);
+    if (m.tema) aviso('ABONO DE PERMANÊNCIA — tema candidato, FORA dos dois eixos. Os números desta aba não entram nos indicadores de Progressão nem de Tempo de Serviço; o enquadramento aguarda decisão da GEDIV.' + (m.preliminar ? ' Dados preliminares, em conferência.' : ' Somente registros conferidos.'), 'preliminar');
     $('#visaoPainel').hidden = S.visao === 'outras'; $('#visaoOutras').hidden = S.visao !== 'outras';
-    $('#cartaoGrupos').hidden = S.eixo === 'TEMPO_SERVICO'; $('#cartaoSubs').hidden = S.eixo === 'PROGRESSAO';
+    $('#cartaoGrupos').hidden = S.eixo === 'TEMPO_SERVICO' || !!m.tema; $('#cartaoSubs').hidden = S.eixo === 'PROGRESSAO' || !!m.tema;
+    $('#blocoProgressao').classList.toggle('inativo', S.eixo === 'TEMPO_SERVICO' || !!m.tema); $('#blocoTempo').classList.toggle('inativo', S.eixo === 'PROGRESSAO' || !!m.tema);
     filtrosAtivos();
     if (S.visao === 'outras') return desenharOutras();
     cartoes(); apoio(); evolucao(); porAssunto(); porGrupo(); porSubcategoria(); cobertura(); tabela(); detalhes();
@@ -153,6 +157,8 @@
       ['Eventos sem vínculo validado', a.eventos_sem_vinculo, a.eventos_sem_vinculo > 0],
       ['Decisões aguardando revisão', a.decisoes_pendentes, a.decisoes_pendentes > 0],
       ['Pendentes sem GEDIV expressa', a.vinculo_nao_expresso_pendente, a.vinculo_nao_expresso_pendente > 0],
+      ['Pendentes em atos de alteração', a.pendentes_em_atos_de_alteracao, a.pendentes_em_atos_de_alteracao > 0],
+      ['Abono de permanência (fora dos eixos)', `${a.temas_candidatos.ABONO_PERMANENCIA.pendentes} pendente(s) · ${a.temas_candidatos.ABONO_PERMANENCIA.conferidas} conferida(s)`, a.temas_candidatos.ABONO_PERMANENCIA.pendentes > 0],
       ['Conferidas', a.decisoes_conferidas, false], ['Rejeitadas', a.decisoes_rejeitadas, false]];
     $('#apoio').innerHTML = itens.map(([r, v, at]) => `<div class="${at ? 'atencao' : ''}">${esc(r)}<b>${esc(v)}</b></div>`).join('');
   }
@@ -264,7 +270,7 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'item' + (S.selecionado && S.selecionado.id === it.id ? ' selecionado' : '');
       if (it.tipo === 'ato') {
         const r = it.r;
-        b.innerHTML = `<b>Resenha ${esc(r.resenha || 's/ nº')}</b><span class="selo ${classeAssunto(r)}">${esc(r.eixo === 'TEMPO_SERVICO' ? 'Tempo de Serviço' : NOMES.modalidade[r.modalidade] || 'Progressão')}</span>`
+        b.innerHTML = `<b>Resenha ${esc(r.resenha || 's/ nº')}</b><span class="selo ${classeAssunto(r)}">${esc(!r.eixo ? 'Abono (candidato)' : r.eixo === 'TEMPO_SERVICO' ? 'Tempo de Serviço' : NOMES.modalidade[r.modalidade] || 'Progressão')}</span>`
           + `<small>${dataBR(r.data)} · p. ${r.pagina} · ${r.decisoes} decisão(ões) · ${esc(assunto(r))}${r.vinculo !== 'EXPRESSO' ? ' · <span class="selo alerta">GEDIV não expressa</span>' : ''}${r.refeito ? ' · <span class="selo alerta">refeito</span>' : ''}${r.sem_efeito ? ' · <span class="selo alerta">sem efeito</span>' : ''}</small>`;
       } else if (it.tipo === 'decisao') {
         const l = it.l;
@@ -295,13 +301,25 @@
         + linhaDL('Página', esc(e.pagina)) + linhaDL('Resenhas citadas', esc(e.resenhas_citadas.join(', ') || 'nenhuma')) + linhaDL('Estado', esc(NOMES.estado[e.estado] || e.estado))
         + linhaDL('Ato original', esc(e.ato_original_id || (e.ato_sugerido_id ? e.ato_sugerido_id + ' (sugestão, não validada)' : 'não vinculado'))) + linhaDL('Fundamento', esc(e.fundamento || '—')) + '</dl>'
         + (e.texto ? `<blockquote>${esc(e.texto)}</blockquote>` : '') + (P.meta.dados_individuais ? `<div class="acoes-detalhe">${fonteHTML(e)}`
+          + (e.ato_id ? '<button type="button" class="botao" data-ato-modificador="1">Ver decisões do ato modificador</button>' : '')
           + (e.estado !== 'VALIDADO' ? '<button type="button" class="botao primario" data-rev="evento:VINCULAR">Validar vínculo…</button><button type="button" class="botao perigo" data-rev="evento:REJEITAR">Rejeitar…</button>' : '<button type="button" class="botao" data-rev="evento:REABRIR">Reabrir…</button>') + '</div>' : '');
+      const abrir = caixa.querySelector('[data-ato-modificador]');
+      if (abrir) abrir.onclick = async () => {
+        try {
+          const d = await (await api('/api/ato/' + e.ato_id)).json(), a = d.ato;
+          S.selecionado = { tipo: 'ato', id: a.id, r: { ato_id: a.id, resenha: a.numero, sufixo: a.sufixo, data: a.data_publicacao, pagina: a.pagina, eixo: a.eixo, modalidade: a.modalidade,
+            condicao: a.condicao, grupo: a.grupo, subcategoria: a.subcategoria, tema_candidato: a.tema_candidato, vinculo: a.vinculo, natureza: a.natureza, decisoes: d.decisoes.length,
+            deferido: d.decisoes.filter(x => x.resultado === 'DEFERIDO').length, indeferido: d.decisoes.filter(x => x.resultado === 'INDEFERIDO').length } };
+          detalhes();
+        } catch (erro) { aviso('Não foi possível abrir o ato: ' + erro.message, 'erro'); }
+      };
       return ligarAcoes(caixa, it);
     }
     const base = it.tipo === 'ato' ? it.r : it.l;
     let html = '<dl>' + linhaDL('Resenha', esc(base.resenha || 'não informada') + (base.sufixo ? ' ' + esc(base.sufixo) : '')) + linhaDL('Publicação', dataBR(base.data) + ' · página ' + esc(base.pagina))
-      + linhaDL('Eixo', esc(NOMES.eixo[base.eixo] || 'não classificado'));
-    if (base.eixo === 'PROGRESSAO') html += linhaDL('Modalidade', esc(NOMES.modalidade[base.modalidade] || 'não informada')) + linhaDL('Grupo do PCCR', esc(base.grupo ? nomeGrupo(base.grupo) : 'não informado')) + linhaDL('Condição', esc(NOMES.condicao[base.condicao] || 'Não informada'));
+      + linhaDL('Eixo', esc(NOMES.eixo[base.eixo] || (base.tema_candidato ? 'Fora dos dois eixos — tema candidato: Abono de Permanência' : 'não classificado')));
+    if (!base.eixo) html += '';
+    else if (base.eixo === 'PROGRESSAO') html += linhaDL('Modalidade', esc(NOMES.modalidade[base.modalidade] || 'não informada')) + linhaDL('Grupo do PCCR', esc(base.grupo ? nomeGrupo(base.grupo) : 'não informado')) + linhaDL('Condição', esc(NOMES.condicao[base.condicao] || 'Não informada'));
     else html += linhaDL('Subcategoria', esc(nomeSub(base.subcategoria)));
     html += linhaDL('Vínculo GEDIV', base.vinculo === 'EXPRESSO' ? 'Expresso no ato' : '<span class="selo alerta">Não expresso — só DEREH</span>');
     if (it.tipo === 'decisao') {
@@ -414,7 +432,7 @@
   let espera; $('#fBusca').addEventListener('input', ev => { clearTimeout(espera); espera = setTimeout(() => { S.busca = ev.target.value; mudou(); }, 350); });
   $('#btnLimpar').onclick = () => { Object.assign(S, { inicio: '', fim: '', eixo: VISOES[S.visao].eixo || '', modalidade: '', condicao: '', grupo: [], subcategoria: [], resultado: '', vinculo: '', busca: '', cartao: '' }); mudou(); };
   $$('#abas button').forEach(b => { b.onclick = () => {
-    const v = b.dataset.visao; S.visao = v; S.cartao = v === 'alteracoes' ? S.cartao : S.cartao; S.inicio = S.fim = '';
+    const v = b.dataset.visao; S.visao = v; S.tema = VISOES[v].tema || ''; S.cartao = v === 'alteracoes' ? S.cartao : S.cartao; S.inicio = S.fim = '';
     S.eixo = VISOES[v].eixo || ''; if (v === 'tempo') { S.modalidade = S.condicao = ''; S.grupo = []; } if (v === 'progressao') S.subcategoria = []; mudou(); }; });
   $('#btnAtualizar').onclick = carregar; $('#btnXlsx').onclick = () => exportar('xlsx'); $('#btnCsv').onclick = () => exportar('csv'); $('#btnPdf').onclick = () => window.print();
   $('#btnRecolher').onclick = () => $('#casca').classList.add('recolhida'); $('#btnExpandir').onclick = () => $('#casca').classList.remove('recolhida');

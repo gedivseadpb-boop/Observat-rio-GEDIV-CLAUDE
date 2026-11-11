@@ -1,0 +1,14 @@
+# /etc/systemd/system/gediv-atualizar.timer — NÃO instalado; exemplo preparado.
+[Unit]
+Description=Painel GEDIV — agenda da rotina de atualização
+
+[Timer]
+# Segunda a sábado (há edições aos sábados), três vezes ao dia, horário do servidor.
+OnCalendar=Mon..Sat 07:40
+OnCalendar=Mon..Sat 12:40
+OnCalendar=Mon..Sat 18:40
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

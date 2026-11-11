@@ -32,6 +32,7 @@ def documentos() -> list[tuple[date, bytes]]:
         S.resenha_progressao(812, "07-10-2026", "HORIZONTAL", "SAUDE abaixo relacionados:", 60, 7, cargo="TECNICO DE ENFERMAGEM"),
         S.resenha_tempo(813, "07-10-2026", "DESISTÊNCIA DE LICENÇA PARA TRATAR DE INTERESSES PARTICULARES", 70, 1),
         S.resenha_tempo(814, "07-10-2026", "ANOTAÇÃO DE TEMPO DE SERVIÇO / CONTRIBUIÇÃO", 80, 4, deferir=False),
+        S.resenha_abono(816, "07-10-2026", 120, 2),
     ], (S.outros_atos(3), S.resenha_progressao(815, "08-10-2026", "VERTICAL", "TECNICO ADMINISTRATIVO - AST -", 90, 4)))
     republicada = S.resenha_tempo(801, "30-09-2026", "ANOTAÇÃO DE TEMPO DE SERVIÇO / CONTRIBUIÇÃO", 1, 6)
     republicada.insert(-1, "REPUBLICADA POR INCORREÇÃO")
@@ -39,6 +40,7 @@ def documentos() -> list[tuple[date, bytes]]:
         S.portaria_sem_efeito(77, 803, 21), republicada,
         S.resenha_progressao(821, "13-10-2026", "VERTICAL", "dos profissionais da Fazenda", 100, 3, cargo="AUDITOR FISCAL TRIBUTARIO EST"),
         S.resenha_tempo(822, "13-10-2026", "CONVERSÃO DE LICENÇA ESPECIAL EM TEMPO DE SERVIÇO", 110, 2),
+        S.resenha_abono(823, "13-10-2026", 130, 1),
     ], None)
     return [(date(2026, 10, 2), d1), (date(2026, 10, 9), d2), (date(2026, 10, 15), d3)]
 

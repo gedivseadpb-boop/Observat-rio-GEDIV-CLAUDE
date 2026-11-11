@@ -25,7 +25,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSAO_ESQUEMA = 4
+VERSAO_ESQUEMA = 5
 
 DESCOBERTA = "DESCOBERTA"
 BAIXADA = "BAIXADA"
@@ -245,6 +245,12 @@ CREATE TABLE auditoria (
 CREATE INDEX auditoria_alvo ON auditoria (alvo_tipo, alvo_id);
 """
 
+# Versão 5: tema candidato preservado fora dos dois eixos (Abono de Permanência). Só acrescenta uma coluna:
+# nenhuma decisão existente — conferida ou pendente — é tocada pela atualização.
+_ESQUEMA_V5 = """
+ALTER TABLE ato ADD COLUMN tema_candidato TEXT;
+"""
+
 PENDENTES = (DESCOBERTA, FALHA_DOWNLOAD, INVALIDA)
 
 
@@ -262,7 +268,7 @@ class Banco:
         versao = self.con.execute("PRAGMA user_version").fetchone()[0]
         if versao > VERSAO_ESQUEMA:
             raise RuntimeError(f"esquema {versao} é mais novo que este programa ({VERSAO_ESQUEMA})")
-        for numero, script in ((1, _ESQUEMA), (2, _ESQUEMA_V2), (3, _ESQUEMA_V3), (4, _ESQUEMA_V4)):
+        for numero, script in ((1, _ESQUEMA), (2, _ESQUEMA_V2), (3, _ESQUEMA_V3), (4, _ESQUEMA_V4), (5, _ESQUEMA_V5)):
             if versao < numero:
                 with self.con:
                     self.con.executescript(script)
@@ -543,10 +549,10 @@ class Banco:
                 self.con.execute(
                     "INSERT OR REPLACE INTO ato (id, gerencia, sha256, tipo, numero, sufixo, pagina, pagina_final, data_publicacao, "
                     "data_expediente, vinculo, expressao_vinculo, natureza, eixo, modalidade, condicao, grupo, grupo_expressao, "
-                    "subcategoria, resultado, texto, pendencias, versao_regras) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "subcategoria, resultado, texto, pendencias, versao_regras, tema_candidato) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (a.id, gerencia, sha256, a.tipo, a.numero, a.sufixo, a.pagina, a.pagina_final, data, a.data_expediente, a.vinculo,
                      a.expressao_vinculo, a.natureza, a.eixo, a.modalidade, a.condicao, a.grupo, a.grupo_expressao, a.subcategoria,
-                     a.resultado, a.texto, j(a.pendencias), versao_regras))
+                     a.resultado, a.texto, j(a.pendencias), versao_regras, getattr(a, "tema_candidato", None)))
             for d in resultado.decisoes:
                 if d.id in revisadas:
                     continue

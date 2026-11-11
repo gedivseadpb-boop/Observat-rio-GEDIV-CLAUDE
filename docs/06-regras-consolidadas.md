@@ -1,6 +1,6 @@
 # Regras consolidadas da GEDIV — eixos, grupos, subcategorias e indicadores
 
-Data: 10/11/2026. Versão do dicionário: `gediv-2026.11.10-1` (`observatorio/gerencias/gediv/catalogo.py`).
+Data: 10/11/2026. Versão do dicionário: `gediv-2026.11.11-1` (`observatorio/gerencias/gediv/catalogo.py`).
 
 ## 1. Fontes e precedência
 
@@ -114,7 +114,7 @@ Sem correspondência única, o evento fica `PENDENTE_VINCULACAO`.
 | Divergência | Decisão adotada | Fundamento |
 |---|---|---|
 | Dois ou três eixos (painéis antigos tratavam Horizontal e Vertical como eixos) | **Dois eixos**; Horizontal/Vertical são modalidades | Documento oficial; V3; DEC-003 |
-| Sete categorias ou oitava ("Abono de Permanência", presente no código V2) | **Sete.** Abono é reconhecido só como *conceito candidato* e aparece em "Outras publicações", fora dos indicadores | Documento oficial lista sete; DEC-013 em aberto |
+| Sete categorias ou oitava ("Abono de Permanência", presente no código V2) | **Sete.** O abono **não é descartado**: é um *tema candidato* preservado — ato e decisões são extraídos, ficam pendentes e aparecem numa aba própria ("Abono de permanência"), **fora** dos dois eixos e dos indicadores dos eixos, até a GEDIV decidir o enquadramento | Documento oficial lista sete; DEC-013 em aberto; instrução de 11/11/2026 para não descartar o abono |
 | Catálogo de grupos (V3: 4 confirmados + 3 sujeitos a evidência; Gemini: 15 códigos; documento: 16) | **Os 16 do documento oficial**, com estado Confirmada/Provisória | Documento oficial é mais recente e específico |
 | AST × Tec. Adm | Mantidos **separados**, como no documento | Sem autorização para fundir |
 | STF × SFT | A expressão "STF - Auditor Fiscal Tributário" é associada a SFT; a expressão literal fica guardada | Precisa de confirmação da GEDIV (pendência) |
@@ -129,6 +129,6 @@ Sem correspondência única, o evento fica `PENDENTE_VINCULACAO`.
 1. Confirmar em publicação os nove grupos *provisórios* e a denominação de PPGG.
 2. Confirmar a equivalência STF/SFT e a relação AST/Tec. Adm.
 3. Decidir o tratamento de "Abono de Permanência" (DEC-013).
-4. Período histórico da carga: 2025 ou 2026 (DEC-011). O sistema não fixa período.
+4. Período histórico: **desde 01/01/2025** (instrução de 11/11/2026). A coleta e a rotina de atualização partem dessa data; a pasta de 2025 na A União é `2025-1`; o endereço da consulta da CGE para 2025 não foi verificado.
 5. Confirmar que as resenhas de Progressão Vertical sem menção à GEDIV pertencem à gerência
    (203 dos 329 trechos reais examinados estão nessa situação).
