@@ -92,6 +92,10 @@ def _paginas(dados: bytes) -> tuple[int | None, str | None]:
         return None, "PYPDF_INDISPONIVEL"
     try:
         leitor = PdfReader(io.BytesIO(dados), strict=False)
+        if leitor.is_encrypted:
+            # Diários da CGE-PB trazem criptografia de proprietário (leitura livre, senha vazia).
+            if not leitor.decrypt(""):
+                return None, "PDF_PROTEGIDO_POR_SENHA"
         total = len(leitor.pages)
     except Exception as erro:  # qualquer falha estrutural vira diagnóstico, nunca exceção
         return None, f"ESTRUTURA_ILEGIVEL ({type(erro).__name__})"

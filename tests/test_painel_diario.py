@@ -84,3 +84,18 @@ class PainelDiario(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PdfComCriptografiaDeProprietario(unittest.TestCase):
+    def test_pdf_criptografado_com_senha_vazia_e_verificado(self):
+        import io
+        from pypdf import PdfReader, PdfWriter
+        from observatorio.nucleo import pdf as P
+        from observatorio.operacao import sintetico as S
+        bruto = S.diario(date(2026, 10, 2), 18685, [], None)
+        w = PdfWriter(clone_from=PdfReader(io.BytesIO(bruto)))
+        w.encrypt("", owner_password="dono", algorithm="AES-256")
+        buf = io.BytesIO(); w.write(buf)
+        laudo = P.verificar(buf.getvalue(), len(buf.getvalue()))
+        self.assertTrue(laudo.valido, laudo.motivo)
+        self.assertGreater(laudo.paginas, 0)
