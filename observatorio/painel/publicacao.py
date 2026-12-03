@@ -23,6 +23,8 @@ from ..gerencias.gediv import catalogo as C
 
 LIMIAR = 5
 ESQUEMA = 1
+INICIO_HISTORICO = "2025-01-01"          # histórico pedido pela GEDIV: desde 01/01/2025
+ESQUEMA_MAXIMO_DO_BANCO = 9            # colunas lidas aqui existem até o esquema 9 (verificado por teste)
 _OBSERVACAO = (
     "Cobertura parcial do Diário Oficial; ausência de dados não confirma ausência de atos. "
     "A publicação usa agregados mensais em faixas e omite recortes pequenos. "
@@ -67,7 +69,7 @@ def _ler(caminho: Path) -> list[dict]:
     # Não usar Banco(): seu construtor aplica migrações, desnecessárias nesta leitura.
     with closing(sqlite3.connect(caminho.resolve().as_uri() + "?mode=ro", uri=True)) as con:
         con.row_factory = sqlite3.Row
-        if con.execute("PRAGMA user_version").fetchone()[0] > 8:
+        if con.execute("PRAGMA user_version").fetchone()[0] > ESQUEMA_MAXIMO_DO_BANCO:
             raise ValueError("Esquema posterior ao contrato suportado")
         edicoes = []
         for leitura in con.execute("SELECT * FROM leitura ORDER BY data_edicao, numero_edicao, sha256"):
@@ -133,7 +135,7 @@ def projetar(bancos, cobertura=None) -> dict:
             if not a or a["natureza"] != C.ORIGINAL or d["validacao"] not in ("CONFERIDO", "PENDENTE") or d["conflito"]:
                 continue
             data = a["data_publicacao"]
-            if not data or len(data) != 10 or data < "2026-01-01":
+            if not data or len(data) != 10 or data < INICIO_HISTORICO:
                 continue
             try:
                 datetime.strptime(data, "%Y-%m-%d")
@@ -178,7 +180,7 @@ def projetar(bancos, cobertura=None) -> dict:
     cobertura_dados = _cobertura_informada(cobertura)
     # Não repassar observações livres nem objetos arbitrários da matriz privada.
     cobertura_publica = {
-        "inicio_historico": "2026-01-01", "primeira_publicacao": min(datas, default=None),
+        "inicio_historico": INICIO_HISTORICO, "primeira_publicacao": min(datas, default=None),
         "ultima_publicacao": max(datas, default=None), "edicoes": len(escolhidas), "paginas": paginas,
         "ausencia_tecnica_edicoes": int(cobertura_dados.get("ausencia_tecnica_edicoes") or 0),
         "inconclusivas": int(cobertura_dados.get("inconclusivas") or 0),

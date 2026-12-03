@@ -757,7 +757,7 @@
       dayKPIs +
       panel('Consulta por data de publicação', 'A atualização relê a projeção disponível; não inicia coleta ou leitura de PDFs.',
         '<form id="formDia" class="day-picker">' +
-          '<label>Data da publicação<input type="date" id="dataDia" min="2026-01-01" value="' + selectedDay + '" required></label>' +
+          '<label>Data da publicação<input type="date" id="dataDia" min="2025-01-01" value="' + selectedDay + '" required></label>' +
           '<button class="button primary" type="submit">Consultar este dia</button>' +
           '<button class="button" type="button" data-ultima-data>Última data da base (' + esc(dayLabel(c.ultima_publicacao)) + ')</button>' +
           '<button class="button" type="button" data-mes="' + selectedDay.slice(0, 7) + '">Ver agregado do mês (' + esc(monthLabel(selectedDay.slice(0, 7))) + ')</button>' +

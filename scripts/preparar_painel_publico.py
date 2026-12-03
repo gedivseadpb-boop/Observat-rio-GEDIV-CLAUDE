@@ -102,7 +102,7 @@ def validar_snapshot(dados: dict) -> None:
             return
         lo, hi = m["minimo"], m["maximo"]
         if (m["valor"] is not None or type(lo) is not int or type(hi) is not int
-                or lo < 0 or lo % 5 or hi != lo + 4 or m["protegido"] is not True
+                or lo < 0 or lo % 5 or hi < lo + 4 or (hi - lo + 1) % 5 or m["protegido"] is not True
                 or m["rotulo"] != f"{lo}–{hi}"):
             raise ValueError("Contagem positiva deve ser uma faixa protegida.")
     if set(dados["resumo"]) != {"conferidos", "provisorios", "atos", "publicacoes_pendentes"}:
