@@ -49,11 +49,11 @@ class PainelDiario(unittest.TestCase):
             self.assertEqual(len(plano["meses"]), 24)
             for mes in P.meses_do_periodo(date(2025, 1, 1), hoje):
                 (Path(d) / f"{mes}.json").write_text(json.dumps(
-                    {"esquema": 1, "mes": mes, "versao_regras": C.VERSAO_REGRAS, "situacao": "COMPLETO"}))
+                    {"esquema": 1, "mes": mes, "versao_regras": C.VERSAO_REGRAS, "situacao": "COMPLETO"}), encoding="utf-8")
             plano = P.planejar(d, hoje)
             self.assertEqual(plano["meses"], ["2026-11", "2026-12"])  # só os recentes
             (Path(d) / "2025-03.json").write_text(json.dumps(
-                {"esquema": 1, "mes": "2025-03", "versao_regras": C.VERSAO_REGRAS, "situacao": "SEM_ACESSO"}))
+                {"esquema": 1, "mes": "2025-03", "versao_regras": C.VERSAO_REGRAS, "situacao": "SEM_ACESSO"}), encoding="utf-8")
             self.assertIn("2025-03", P.planejar(d, hoje)["meses"])
             self.assertEqual(len(P.planejar(d, hoje, forcar=True)["meses"]), 24)
 
@@ -62,16 +62,16 @@ class PainelDiario(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             partes = Path(d) / "partes"
             partes.mkdir()
-            (partes / "2026-10.json").write_text(json.dumps(p, ensure_ascii=False))
+            (partes / "2026-10.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
             r = P.consolidar(partes, Path(d) / "dados.json", Path(d) / "cob", date(2026, 11, 1))
-            dados = json.loads((Path(d) / "dados.json").read_text())
+            dados = json.loads((Path(d) / "dados.json").read_text(encoding="utf-8"))
             self.assertEqual(dados["schema_version"], 1)
             self.assertEqual(dados["cobertura"]["inicio_historico"], "2025-01-01")
-            cob = json.loads((Path(d) / "cob" / "cobertura.json").read_text())
+            cob = json.loads((Path(d) / "cob" / "cobertura.json").read_text(encoding="utf-8"))
             self.assertFalse(cob["historico_completo"])
             self.assertEqual(cob["resumo"]["meses_completos"], 1)
             self.assertEqual(cob["resumo"]["meses_nao_processados"], 22)
-            self.assertIn("fonte oficial", (Path(d) / "cob" / "cobertura.html").read_text())
+            self.assertIn("fonte oficial", (Path(d) / "cob" / "cobertura.html").read_text(encoding="utf-8"))
             self.assertEqual(r["partes"], 1)
 
     def test_soma_de_faixas_e_multiplo_de_cinco(self):

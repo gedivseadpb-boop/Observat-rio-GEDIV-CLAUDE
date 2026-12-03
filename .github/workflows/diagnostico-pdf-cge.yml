@@ -13,10 +13,14 @@ jobs:
     steps:
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
-      - run: python -m pip install pypdf cryptography pdfplumber pikepdf qpdf 2>&1 | tail -1 || python -m pip install pypdf cryptography pdfplumber
+      - run: python -m pip install pypdf cryptography pdfplumber 2>&1 | tail -1
       - name: Baixar uma edição pública e examinar a criptografia (não imprime conteúdo)
         run: |
-          curl -s -A "PainelGEDIV/1.0" -o e.pdf "https://cge.pb.gov.br/gati/Uploads/doe/2026/10-Outubro/02-Diario%20Oficial%2002-10-2026%20TOTAL.pdf"
+          python - <<'PY'
+          import urllib.request
+          rq = urllib.request.Request("https://cge.pb.gov.br/gati/Uploads/doe/2026/10-Outubro/02-Diario%20Oficial%2002-10-2026%20TOTAL.pdf", headers={"User-Agent": "PainelGEDIV/1.0"})
+          open("e.pdf", "wb").write(urllib.request.urlopen(rq, timeout=120).read())
+          PY
           ls -l e.pdf; head -c 8 e.pdf; echo
           python - <<'PY'
           import io, re
