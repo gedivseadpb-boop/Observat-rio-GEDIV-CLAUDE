@@ -9,48 +9,29 @@ permissions:
 jobs:
   pdf:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/setup-python@v7
-        with: { python-version: "3.13" }
-      - run: python -m pip install pypdf cryptography pdfplumber 2>&1 | tail -1
-      - name: Baixar uma edição pública e examinar a criptografia (não imprime conteúdo)
+      - run: sudo apt-get install -y -q qpdf >/dev/null 2>&1 || true
+      - name: Amostra de edições de meses diferentes (só metadados de criptografia; não imprime conteúdo)
         run: |
-          python - <<'PY'
-          import urllib.request
-          rq = urllib.request.Request("https://cge.pb.gov.br/gati/Uploads/doe/2026/10-Outubro/02-Diario%20Oficial%2002-10-2026%20TOTAL.pdf", headers={"User-Agent": "PainelGEDIV/1.0"})
-          open("e.pdf", "wb").write(urllib.request.urlopen(rq, timeout=120).read())
-          PY
-          ls -l e.pdf; head -c 8 e.pdf; echo
-          python - <<'PY'
-          import io, re
-          from pypdf import PdfReader
-          d = open("e.pdf","rb").read()
-          r = PdfReader(io.BytesIO(d), strict=False)
-          print("is_encrypted", r.is_encrypted)
-          enc = r.trailer.get("/Encrypt")
-          if enc is not None:
-              e = enc.get_object()
-              print({k: (str(v)[:40]) for k, v in e.items() if k not in ("/O","/U","/OE","/UE","/Perms")})
-          for senha in ("", " ", "pb", "doe"):
-              try: print("decrypt", repr(senha), r.decrypt(senha))
-              except Exception as x: print("decrypt erro", repr(senha), type(x).__name__, str(x)[:120])
-          import pdfplumber
-          try:
-              with pdfplumber.open(io.BytesIO(d)) as p:
-                  print("pdfplumber paginas", len(p.pages), "chars pag1", len(p.pages[0].extract_text() or ""))
-          except Exception as x: print("pdfplumber erro", type(x).__name__, str(x)[:200])
-          PY
-          python -m pip show cryptography | head -2
-          sudo apt-get install -y -q qpdf poppler-utils mupdf-tools >/dev/null 2>&1 || true
-          qpdf --show-encryption e.pdf 2>&1 | head -12 || true
-          qpdf --decrypt e.pdf d.pdf 2>&1 | head -3; ls -l d.pdf 2>&1 | head -1
-          pdftotext -f 1 -l 1 e.pdf - 2>&1 | head -3 | cut -c1-80
-          python - <<'PY'
-          import pypdfium2 as pdfium
-          try:
-              doc = pdfium.PdfDocument("e.pdf")
-              print("pdfium paginas", len(doc), "chars pag1", len(doc[0].get_textpage().get_text_range()))
-          except Exception as x:
-              print("pdfium erro", type(x).__name__, str(x)[:150])
+          python3 - <<'PY'
+          import re, subprocess, urllib.request, urllib.parse, html
+          H = {"User-Agent": "PainelGEDIV/1.0"}
+          def get(u):
+              return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=120).read()
+          for ano, mes in [(2025,1),(2025,6),(2026,3),(2026,10),(2026,11)]:
+              u = f"https://cge.pb.gov.br/gati/sap/sap26.asp?a={ano}&m={mes:02d}"
+              try: pg = get(u).decode("latin-1", "replace")
+              except Exception as e: print(ano, mes, "listagem erro", e); continue
+              links = sorted(set(re.findall(r'href="([^"]+\.pdf)"', pg, re.I)))
+              print(f"== {ano}-{mes:02d}: {len(links)} links; amostra:", [l[-60:] for l in links[:3]])
+              for l in links[:2] + links[-1:]:
+                  url = urllib.parse.urljoin(u, html.unescape(l)).replace(" ", "%20")
+                  try: d = get(url)
+                  except Exception as e: print("  download erro", str(e)[:80], url[-50:]); continue
+                  open("t.pdf", "wb").write(d)
+                  r = subprocess.run(["qpdf", "--requires-password", "t.pdf"], capture_output=True, text=True)
+                  info = subprocess.run(["qpdf", "--show-encryption", "t.pdf"], capture_output=True, text=True).stdout
+                  enc = "encrypted" in info.lower() or "R =" in info
+                  print("  ", url.rsplit("/",1)[-1][:50], len(d), "exige_senha_codigo", r.returncode, "criptografado", enc, "|", " ".join(info.split("\n")[:3])[:90])
           PY
