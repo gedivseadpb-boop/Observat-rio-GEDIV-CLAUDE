@@ -42,3 +42,15 @@ jobs:
           except Exception as x: print("pdfplumber erro", type(x).__name__, str(x)[:200])
           PY
           python -m pip show cryptography | head -2
+          sudo apt-get install -y -q qpdf poppler-utils mupdf-tools >/dev/null 2>&1 || true
+          qpdf --show-encryption e.pdf 2>&1 | head -12 || true
+          qpdf --decrypt e.pdf d.pdf 2>&1 | head -3; ls -l d.pdf 2>&1 | head -1
+          pdftotext -f 1 -l 1 e.pdf - 2>&1 | head -3 | cut -c1-80
+          python - <<'PY'
+          import pypdfium2 as pdfium
+          try:
+              doc = pdfium.PdfDocument("e.pdf")
+              print("pdfium paginas", len(doc), "chars pag1", len(doc[0].get_textpage().get_text_range()))
+          except Exception as x:
+              print("pdfium erro", type(x).__name__, str(x)[:150])
+          PY
