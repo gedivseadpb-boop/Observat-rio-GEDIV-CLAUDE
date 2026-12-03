@@ -51,7 +51,7 @@ def validar_recursos(pasta: Path) -> None:
         if recurso.startswith(("#", "data:")):
             continue
         nome = recurso.removeprefix("./").split("?", 1)[0]
-        if not recurso.startswith("./") or nome not in ARQUIVOS:
+        if not recurso.startswith("./") or (nome not in ARQUIVOS and nome != "cobertura.html"):
             raise ValueError("Recurso incompatível com o subdiretório do GitHub Pages.")
         if nome.endswith((".js", ".css")) and recurso != "./" + nome + "?v=" + sha((pasta / nome).read_bytes())[:12]:
             raise ValueError("Recurso sem versão de conteúdo válida.")

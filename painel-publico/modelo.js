@@ -129,7 +129,7 @@
     if (!checkList(d.catalogo.grupos, expectedGroups) || !checkList(d.catalogo.subcategorias, Array.from({ length: 7 }, (_, i) => 'TS-0' + (i + 1)))) fail();
     if (!keys(d.cobertura, ['inicio_historico', 'primeira_publicacao', 'ultima_publicacao', 'edicoes', 'paginas', 'ausencia_tecnica_edicoes', 'inconclusivas', 'historico_completo', 'observacao'])) fail();
     const c = d.cobertura;
-    if (c.inicio_historico !== '2025-01-01' || c.historico_completo !== false || ['edicoes', 'paginas', 'ausencia_tecnica_edicoes', 'inconclusivas'].some(k => !Number.isInteger(c[k]) || c[k] < 0) || ['primeira_publicacao', 'ultima_publicacao'].some(k => c[k] !== null && !validDate(c[k]))) fail();
+    if (!['2025-01-01', '2026-01-01'].includes(c.inicio_historico) || c.historico_completo !== false || ['edicoes', 'paginas', 'ausencia_tecnica_edicoes', 'inconclusivas'].some(k => !Number.isInteger(c[k]) || c[k] < 0) || ['primeira_publicacao', 'ultima_publicacao'].some(k => c[k] !== null && !validDate(c[k]))) fail();
     const resumoKeys = ['conferidos', 'provisorios', 'atos', 'publicacoes_pendentes'];
     const summary = s => keys(s, resumoKeys) && Object.values(s).every(metric);
     if (!summary(d.resumo) || !d.resumo_eixos || Object.entries(d.resumo_eixos).some(([k, v]) => !EIXOS[k] || !summary(v))) fail();
