@@ -99,3 +99,25 @@ class PdfComCriptografiaDeProprietario(unittest.TestCase):
         laudo = P.verificar(buf.getvalue(), len(buf.getvalue()))
         self.assertTrue(laudo.valido, laudo.motivo)
         self.assertGreater(laudo.paginas, 0)
+
+
+class PdfComSenhaDeAbertura(unittest.TestCase):
+    def _pdf(self):
+        import io
+        from pypdf import PdfReader, PdfWriter
+        from observatorio.operacao import demonstracao
+        w = PdfWriter(clone_from=PdfReader(io.BytesIO(demonstracao.documentos()[0][1])))
+        w.encrypt("senha-de-teste", algorithm="AES-128")
+        b = io.BytesIO(); w.write(b)
+        return b.getvalue()
+
+    def test_sem_a_senha_vai_para_quarentena_e_com_ela_e_lido(self):
+        import os
+        from observatorio.nucleo import pdf as P
+        dados = self._pdf()
+        os.environ.pop("PAINEL_SENHA_PDF", None)
+        laudo = P.verificar(dados, len(dados))
+        self.assertFalse(laudo.valido)
+        self.assertEqual(laudo.motivo, "PDF_PROTEGIDO_POR_SENHA")
+        with mock.patch.dict(os.environ, {"PAINEL_SENHA_PDF": "senha-de-teste"}):
+            self.assertTrue(P.verificar(dados, len(dados)).valido)

@@ -40,7 +40,8 @@ def cobertura_independente(caminho: Path, paginas) -> dict | None:
         return None
     try:
         outro = PdfReader(str(caminho))
-        if outro.is_encrypted and not outro.decrypt(""):
+        from ..nucleo.pdf import SENHA_INFORMADA
+        if outro.is_encrypted and not (outro.decrypt("") or (SENHA_INFORMADA() and outro.decrypt(SENHA_INFORMADA()))):
             return None
         fracoes, abaixo = [], []
         for pagina, externa in zip(paginas, outro.pages):

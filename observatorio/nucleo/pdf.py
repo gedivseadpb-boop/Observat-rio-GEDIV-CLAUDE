@@ -71,6 +71,11 @@ def examinar(dados: bytes, tamanho_minimo: int = TAMANHO_MINIMO) -> Laudo:
                  integridade="MINIMA" if motivo is None else "REPROVADA")
 
 
+def SENHA_INFORMADA() -> str:
+    import os
+    return os.environ.get("PAINEL_SENHA_PDF", "")
+
+
 def _startxref(dados: bytes) -> str | None:
     """Confere se o último ``startxref`` aponta para uma tabela xref ou um objeto dentro do arquivo."""
     achados = list(_STARTXREF.finditer(dados[-2048:]))
@@ -93,8 +98,9 @@ def _paginas(dados: bytes) -> tuple[int | None, str | None]:
     try:
         leitor = PdfReader(io.BytesIO(dados), strict=False)
         if leitor.is_encrypted:
-            # Diários da CGE-PB trazem criptografia de proprietário (leitura livre, senha vazia).
-            if not leitor.decrypt(""):
+            # Senha vazia (criptografia só de proprietário) ou a senha que a gerência obtiver oficialmente e
+            # informar em PAINEL_SENHA_PDF. Nenhuma senha é adivinhada.
+            if not (leitor.decrypt("") or (SENHA_INFORMADA() and leitor.decrypt(SENHA_INFORMADA()))):
                 return None, "PDF_PROTEGIDO_POR_SENHA"
         total = len(leitor.pages)
     except Exception as erro:  # qualquer falha estrutural vira diagnóstico, nunca exceção

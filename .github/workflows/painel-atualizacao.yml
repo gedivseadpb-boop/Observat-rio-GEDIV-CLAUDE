@@ -91,6 +91,9 @@ jobs:
           restore-keys: acervo-${{ matrix.mes }}-
       - name: Coletar, ler e classificar o mês
         id: mes
+        env:
+          # Opcional. Só existe se a gerência obtiver oficialmente a senha de abertura dos PDFs e a cadastrar.
+          PAINEL_SENHA_PDF: ${{ secrets.PAINEL_SENHA_PDF }}
         run: |
           mkdir -p saida
           set +e
