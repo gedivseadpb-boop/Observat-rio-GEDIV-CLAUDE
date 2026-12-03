@@ -119,7 +119,7 @@
     const metric = m => {
       if (!keys(m, ['valor', 'minimo', 'maximo', 'rotulo', 'protegido'])) return false;
       if (m.valor === 0 && m.minimo === 0 && m.maximo === 0 && m.rotulo === '0' && m.protegido === false) return true;
-      return m.valor === null && Number.isInteger(m.minimo) && m.minimo >= 0 && m.minimo % 5 === 0 && m.maximo === m.minimo + 4 && m.rotulo === m.minimo + '–' + m.maximo && m.protegido === true;
+      return m.valor === null && Number.isInteger(m.minimo) && m.minimo >= 0 && m.minimo % 5 === 0 && m.maximo >= m.minimo + 4 && (m.maximo - m.minimo + 1) % 5 === 0 && m.rotulo === m.minimo + '–' + m.maximo && m.protegido === true;
     };
     if (!keys(d, ['schema_version', 'atualizado_em', 'origem', 'experimental', 'versao_regras', 'catalogo', 'cobertura', 'privacidade', 'resumo', 'resumo_eixos', 'celulas'])) fail();
     if (d.schema_version !== 1 || d.origem !== 'dados_reais' || d.experimental !== true || !/^gediv-\d{4}\.\d{2}\.\d{2}-\d+$/.test(d.versao_regras) || !Number.isFinite(Date.parse(d.atualizado_em))) fail();
@@ -129,7 +129,7 @@
     if (!checkList(d.catalogo.grupos, expectedGroups) || !checkList(d.catalogo.subcategorias, Array.from({ length: 7 }, (_, i) => 'TS-0' + (i + 1)))) fail();
     if (!keys(d.cobertura, ['inicio_historico', 'primeira_publicacao', 'ultima_publicacao', 'edicoes', 'paginas', 'ausencia_tecnica_edicoes', 'inconclusivas', 'historico_completo', 'observacao'])) fail();
     const c = d.cobertura;
-    if (c.inicio_historico !== '2026-01-01' || c.historico_completo !== false || ['edicoes', 'paginas', 'ausencia_tecnica_edicoes', 'inconclusivas'].some(k => !Number.isInteger(c[k]) || c[k] < 0) || ['primeira_publicacao', 'ultima_publicacao'].some(k => c[k] !== null && !validDate(c[k]))) fail();
+    if (!['2025-01-01', '2026-01-01'].includes(c.inicio_historico) || c.historico_completo !== false || ['edicoes', 'paginas', 'ausencia_tecnica_edicoes', 'inconclusivas'].some(k => !Number.isInteger(c[k]) || c[k] < 0) || ['primeira_publicacao', 'ultima_publicacao'].some(k => c[k] !== null && !validDate(c[k]))) fail();
     const resumoKeys = ['conferidos', 'provisorios', 'atos', 'publicacoes_pendentes'];
     const summary = s => keys(s, resumoKeys) && Object.values(s).every(metric);
     if (!summary(d.resumo) || !d.resumo_eixos || Object.entries(d.resumo_eixos).some(([k, v]) => !EIXOS[k] || !summary(v))) fail();

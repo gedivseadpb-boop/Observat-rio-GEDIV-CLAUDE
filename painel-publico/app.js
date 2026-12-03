@@ -1,4 +1,4 @@
-/* Interface pública GEDIV — Observatório do Diário Oficial. Fonte única: dados.json, contrato protegido versão 1. */
+/* Interface pública GEDIV — Painel do Diário Oficial. Fonte única: dados.json, contrato protegido versão 1. */
 (function (root) {
   'use strict';
   if (typeof document === 'undefined') { module.exports = require('./modelo.js'); return; }
@@ -730,12 +730,12 @@
     const [y, m] = calendarMonth.split('-').map(Number), first = new Date(Date.UTC(y, m - 1, 1, 12)).getUTCDay(), days = new Date(Date.UTC(y, m, 0, 12)).getUTCDate();
     const cells = Array.from({ length: first }, () => '<span aria-hidden="true"></span>').join('') + Array.from({ length: days }, (_, i) => { const d = calendarMonth + '-' + String(i + 1).padStart(2, '0'); return '<button type="button" data-dia="' + d + '" class="' + (selectedDay === d ? 'selected' : '') + '" aria-label="Consultar cobertura de ' + dayLabel(d) + ', não verificada por dia"><b>' + (i + 1) + '</b><small>Não verificado</small></button>'; }).join('');
     const histKPIs = '<div class="support-cards">' +
-      '<div class="support-card"><span>Início histórico previsto</span><b>01/01/2026</b><small>Meta de retrospectiva documental</small></div>' +
+      '<div class="support-card"><span>Início histórico previsto</span><b>01/01/2025</b><small>Meta de retrospectiva documental</small></div>' +
       '<div class="support-card"><span>Janela lida atualmente</span><b>' + esc(dayLabel(c.primeira_publicacao) + ' – ' + dayLabel(c.ultima_publicacao)) + '</b><small>Janela da projeção inteira</small></div>' +
       '<div class="support-card"><span>Edições processadas</span><b>' + esc(c.edicoes) + ' edições</b><small>Cobertura da base inteira; não representa todos os dias</small></div>' +
       '<div class="support-card"><span>Páginas processadas</span><b>' + esc(c.paginas) + ' págs.</b><small>' + esc(c.inconclusivas) + ' edição inconclusiva</small></div>' +
     '</div>';
-    return section('Histórico e cobertura', 'Histórico previsto desde 01/01/2026. Lacunas nunca são apresentadas como ausência de atos.', 'Cobertura documental parcial') +
+    return section('Histórico e cobertura', 'Histórico previsto desde 01/01/2025. Lacunas nunca são apresentadas como ausência de atos.', 'Cobertura documental parcial') +
       histKPIs +
       coveragePanel() +
       panel('Mapa dos meses de ' + esc(year), 'Agregados dos filtros ativos. Selecione um mês para consultar sua cobertura ou aplicar aos indicadores.', calendarMonths) +
@@ -757,7 +757,7 @@
       dayKPIs +
       panel('Consulta por data de publicação', 'A atualização relê a projeção disponível; não inicia coleta ou leitura de PDFs.',
         '<form id="formDia" class="day-picker">' +
-          '<label>Data da publicação<input type="date" id="dataDia" min="2026-01-01" value="' + selectedDay + '" required></label>' +
+          '<label>Data da publicação<input type="date" id="dataDia" min="2025-01-01" value="' + selectedDay + '" required></label>' +
           '<button class="button primary" type="submit">Consultar este dia</button>' +
           '<button class="button" type="button" data-ultima-data>Última data da base (' + esc(dayLabel(c.ultima_publicacao)) + ')</button>' +
           '<button class="button" type="button" data-mes="' + selectedDay.slice(0, 7) + '">Ver agregado do mês (' + esc(monthLabel(selectedDay.slice(0, 7))) + ')</button>' +
@@ -791,7 +791,7 @@
             ['Tornado sem efeito', 'Desconstituição / anulação documentalmente vinculada e validada', 'Extingue efeitos do ato (não é indeferimento)', 'Não extraído', 'Não verificado']
           ]
         ) +
-        '<p class="data-note">As linhas acima definem as regras de negócio oficiais do Observatório GEDIV. Uma anulação nunca é contada como indeferimento, e modificadores não inflam os gráficos de decisões originais.</p>'
+        '<p class="data-note">As linhas acima definem as regras de negócio oficiais do Painel GEDIV. Uma anulação nunca é contada como indeferimento, e modificadores não inflam os gráficos de decisões originais.</p>'
       );
   }
 
@@ -973,7 +973,7 @@
       $('voltarConsulta').closest('.section-location').hidden = $('voltarConsulta').hidden;
     }
     $('situacaoResumo').textContent = state.situacao === 'conferido' ? 'Consulta de dados conferidos' : 'Dados reais · conferência parcial';
-    document.title = pages[page] + ' | Observatório do Diário Oficial · GEDIV';
+    document.title = pages[page] + ' | Painel do Diário Oficial · GEDIV';
     cards();
     buildPrint();
   }
@@ -1074,7 +1074,7 @@
   }
 
   function exportRows(cells = visible, local = false) {
-    const rows = [['Observatório do Diário Oficial | Painel GEDIV · consulta pública'], ['Projeção gerada (Brasília)', timestamp(data.atualizado_em)], ['Versão de regras', data.versao_regras], ['Filtros aplicados', describeFilters()], ['Escopo', local ? 'Lista pesquisada de agregados públicos; sem registros individuais' : 'Todos os agregados publicáveis dos filtros aplicados, incluindo todas as páginas'], ['Limites', 'Faixas protegidas; ausência de agregado não confirma ausência de atos; atos nas células não são somáveis como distintos']];
+    const rows = [['Painel do Diário Oficial · GEDIV · consulta pública'], ['Projeção gerada (Brasília)', timestamp(data.atualizado_em)], ['Versão de regras', data.versao_regras], ['Filtros aplicados', describeFilters()], ['Escopo', local ? 'Lista pesquisada de agregados públicos; sem registros individuais' : 'Todos os agregados publicáveis dos filtros aplicados, incluindo todas as páginas'], ['Limites', 'Faixas protegidas; ausência de agregado não confirma ausência de atos; atos nas células não são somáveis como distintos']];
     if ((M.selectionIssue(state) || M.coverageIssue(data, state))) rows.push(['Recorte indisponível', (M.selectionIssue(state) || M.coverageIssue(data, state))]);
     if (!cells.length) rows.push(['Resultado', 'Sem agregado publicável; isso não equivale a zero publicações']);
     return [...rows, [], ...M.cellsToRows(cells, data.catalogo)];
@@ -1086,7 +1086,7 @@
   function buildPrint() {
     if (!data) { $('impressao').innerHTML = ''; return; }
     const rows = M.cellsToRows(M.sortCells(visible, tableSort, sortDirection), data.catalogo), metric = M.decisionMetric(data, state, visible);
-    $('impressao').innerHTML = '<h1>Observatório do Diário Oficial | Painel GEDIV</h1><h2>Consulta pública · ' + esc(pages[page]) + '</h2><p>Projeção gerada em ' + esc(timestamp(data.atualizado_em)) + ' (Brasília) · ' + esc(data.versao_regras) + '</p><p><b>Filtros:</b> ' + esc(describeFilters()) + '</p><div class="print-metrics">' + kpis.map(([key, title]) => '<div>' + esc(title) + '<b>' + (key === 'decisoes' ? esc(M.metricLabel(metric)) : '— · Não verificado') + '</b></div>').join('') + '</div><div class="print-note">' + esc((M.selectionIssue(state) || M.coverageIssue(data, state)) || 'Agregados mensais publicáveis em faixas. A consulta é parcial; dados suprimidos não são zero. Atos nas células podem repetir e não devem ser somados como atos distintos.') + '</div>' + tableHTML(rows[0], rows.slice(1)) + '<p><b>Cobertura da projeção inteira, sem filtro:</b> ' + data.cobertura.edicoes + ' edições · ' + data.cobertura.paginas + ' páginas · ' + esc(dayLabel(data.cobertura.primeira_publicacao)) + ' a ' + esc(dayLabel(data.cobertura.ultima_publicacao)) + '. Histórico parcial desde 01/01/2026.</p><p>Fonte: Diário Oficial do Estado da Paraíba. Não substitui a publicação oficial. Nenhum dado individual integra este relatório.</p>';
+    $('impressao').innerHTML = '<h1>Painel do Diário Oficial · GEDIV</h1><h2>Consulta pública · ' + esc(pages[page]) + '</h2><p>Projeção gerada em ' + esc(timestamp(data.atualizado_em)) + ' (Brasília) · ' + esc(data.versao_regras) + '</p><p><b>Filtros:</b> ' + esc(describeFilters()) + '</p><div class="print-metrics">' + kpis.map(([key, title]) => '<div>' + esc(title) + '<b>' + (key === 'decisoes' ? esc(M.metricLabel(metric)) : '— · Não verificado') + '</b></div>').join('') + '</div><div class="print-note">' + esc((M.selectionIssue(state) || M.coverageIssue(data, state)) || 'Agregados mensais publicáveis em faixas. A consulta é parcial; dados suprimidos não são zero. Atos nas células podem repetir e não devem ser somados como atos distintos.') + '</div>' + tableHTML(rows[0], rows.slice(1)) + '<p><b>Cobertura da projeção inteira, sem filtro:</b> ' + data.cobertura.edicoes + ' edições · ' + data.cobertura.paginas + ' páginas · ' + esc(dayLabel(data.cobertura.primeira_publicacao)) + ' a ' + esc(dayLabel(data.cobertura.ultima_publicacao)) + '. Histórico desde 01/01/2025, ainda em consolidação (ver cobertura).</p><p>Fonte: Diário Oficial do Estado da Paraíba. Não substitui a publicação oficial. Nenhum dado individual integra este relatório.</p>';
   }
 
   async function savePng(button) {
@@ -1334,7 +1334,7 @@
     if (!data || !root.GEDIVPDF) return;
     const table = M.cellsToRows(M.sortCells(visible, tableSort, sortDirection), data.catalogo);
     root.GEDIVPDF.baixar({
-      titulo: 'Observatório do Diário Oficial | Painel GEDIV',
+      titulo: 'Painel do Diário Oficial · GEDIV',
       metadados: [...exportRows().slice(1, 6),
         ['Recorte', (M.selectionIssue(state) || M.coverageIssue(data, state)) || 'Agregados publicáveis parciais. Nenhum dado individual.'],
         ['Indicadores', 'Processos, resenhas, deferidos, indeferidos, refeitos e tornados sem efeito: não verificado / não divulgado.'],

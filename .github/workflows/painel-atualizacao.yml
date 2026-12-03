@@ -1,0 +1,201 @@
+name: Painel · atualização diária
+# Coleta o Diário Oficial na fonte pública (CGE-PB), lê, classifica e publica a projeção SEM dados pessoais.
+# Nenhum segredo é usado. Os registros individuais existem só durante a execução de cada mês e não são guardados.
+on:
+  schedule:
+    - cron: "17 9 * * *"        # 06:17 em Brasília, todos os dias
+  workflow_dispatch:
+    inputs:
+      inicio:
+        description: "Primeiro dia do histórico (AAAA-MM-DD)"
+        default: "2025-01-01"
+      forcar:
+        description: "Reprocessar todos os meses (true/false)"
+        default: "false"
+      meses:
+        description: "Só estes meses (ex.: 2026-10), separados por vírgula; vazio = o que o planejamento indicar"
+        default: ""
+      publicar:
+        description: "Publicar no site (true/false)"
+        default: "true"
+  push:
+    branches: [claude/painel-dados-reais-e-automacao]
+    paths: [".github/workflows/painel-atualizacao.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: painel-atualizacao
+  cancel-in-progress: false
+env:
+  PYTHONUTF8: "1"
+jobs:
+  planejar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      meses: ${{ steps.plano.outputs.meses }}
+      vazio: ${{ steps.plano.outputs.vazio }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - name: Baixar parciais já publicadas (ramo de dados públicos, sem dados pessoais)
+        run: |
+          mkdir -p partes
+          if git ls-remote --exit-code --heads origin dados-publicos >/dev/null 2>&1; then
+            git fetch --depth=1 origin dados-publicos
+            git archive FETCH_HEAD partes | tar -x
+          fi
+          ls partes | head -50 || true
+      - id: plano
+        run: |
+          set -e
+          if [ "${{ github.event_name }}" = "push" ]; then MESES="2026-10"; else MESES="${{ inputs.meses }}"; fi
+          export MESES
+          if [ -n "$MESES" ]; then
+            python - <<'PY' > plano.json
+          import json, os
+          m = [x.strip() for x in os.environ["MESES"].split(",") if x.strip()]
+          print(json.dumps({"meses": m, "motivos": {}, "total_no_periodo": len(m), "ja_prontos": 0}))
+          PY
+          else
+            python -m observatorio.operacao.painel_diario planejar --partes partes --inicio "${{ inputs.inicio || '2025-01-01' }}" ${{ inputs.forcar == 'true' && '--forcar' || '' }} > plano.json
+          fi
+          cat plano.json
+          echo "meses=$(python -c 'import json;print(json.dumps(json.load(open("plano.json"))["meses"]))')" >> "$GITHUB_OUTPUT"
+          echo "vazio=$(python -c 'import json;print(str(not json.load(open("plano.json"))["meses"]).lower())')" >> "$GITHUB_OUTPUT"
+          { echo "### Plano"; echo '```json'; cat plano.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  mes:
+    needs: planejar
+    if: needs.planejar.outputs.vazio == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        mes: ${{ fromJson(needs.planejar.outputs.meses) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: requirements.txt }
+      - name: Tesseract com português (OCR de páginas sem texto)
+        run: sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr tesseract-ocr-por
+      - run: python -m pip install -r requirements.txt
+      - name: Reaproveitar PDFs já baixados (documentos públicos)
+        uses: actions/cache@v4
+        with:
+          path: dados/acervo
+          key: acervo-${{ matrix.mes }}-${{ github.run_id }}
+          restore-keys: acervo-${{ matrix.mes }}-
+      - name: Coletar, ler e classificar o mês
+        id: mes
+        env:
+          # Opcional. Só existe se a gerência obtiver oficialmente a senha de abertura dos PDFs e a cadastrar.
+          PAINEL_SENHA_PDF: ${{ secrets.PAINEL_SENHA_PDF }}
+        run: |
+          mkdir -p saida
+          set +e
+          python -m observatorio.operacao.painel_diario mes --mes "${{ matrix.mes }}" --dados dados --saida "saida/${{ matrix.mes }}.json" 2>&1 | tee log.txt
+          codigo=${PIPESTATUS[0]}
+          { echo "### Mês ${{ matrix.mes }} (código $codigo)"; echo '```'; tail -5 log.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ -f "saida/${{ matrix.mes }}.json" ] || exit 1
+          exit 0
+      - name: Guardar a parcial (sem dados pessoais)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parcial-${{ matrix.mes }}
+          path: saida/${{ matrix.mes }}.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  publicar:
+    needs: [planejar, mes]
+    if: always() && needs.planejar.result == 'success' && github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || inputs.publicar != 'false')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - name: Parciais anteriores
+        run: |
+          mkdir -p partes
+          if git ls-remote --exit-code --heads origin dados-publicos >/dev/null 2>&1; then
+            git fetch --depth=1 origin dados-publicos
+            git archive FETCH_HEAD partes | tar -x
+          fi
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: parcial-*
+          path: novas
+          merge-multiple: true
+      - name: Mesclar (uma parcial nova só substitui a anterior se não for pior)
+        run: |
+          python - <<'PY'
+          import json, pathlib, shutil
+          pior = {"COMPLETO": 3, "SEM_EDICOES_LISTADAS": 3, "PARCIAL": 2, "SEM_ACESSO": 1}
+          for nova in sorted(pathlib.Path("novas").glob("20??-??.json")) if pathlib.Path("novas").is_dir() else []:
+              antiga = pathlib.Path("partes") / nova.name
+              n = json.loads(nova.read_text())
+              if antiga.exists():
+                  a = json.loads(antiga.read_text())
+                  if pior.get(n["situacao"], 0) < pior.get(a["situacao"], 0) and a.get("versao_regras") == n.get("versao_regras"):
+                      print("mantida a parcial anterior (a nova é pior):", nova.name, a["situacao"], ">", n["situacao"])
+                      continue
+              shutil.copyfile(nova, antiga)
+              print("atualizada:", nova.name, n["situacao"])
+          PY
+      - run: python -m pip install -r requirements.txt
+      - name: Consolidar e validar a projeção pública
+        run: |
+          python -m observatorio.operacao.painel_diario consolidar --partes partes --dados-json dados.json --cobertura cobertura | tee consolidado.txt
+          { echo "### Consolidação"; echo '```json'; cat consolidado.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - name: Montar o site (lista fixa de arquivos)
+        run: |
+          python scripts/preparar_painel_publico.py --projecao dados.json --saida dist
+          cp cobertura/cobertura.html cobertura/cobertura.json dist/
+          ls -la dist
+      - name: Testar o site montado em navegador
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node scripts/verificar_site_montado.cjs dist
+      - name: Guardar as parciais no ramo de dados públicos
+        run: |
+          git config user.name "painel-gediv-automacao"
+          git config user.email "painel-gediv-automacao@users.noreply.github.com"
+          rm -rf /tmp/dp && mkdir /tmp/dp
+          cp -r partes /tmp/dp/partes
+          cp cobertura/cobertura.json /tmp/dp/cobertura.json
+          git switch --orphan dados-publicos-tmp
+          git rm -rfq . 2>/dev/null || true
+          cp -r /tmp/dp/. .
+          printf '%s\n' "Parciais mensais do Painel: projeção pública e lista de edições. Sem dados pessoais." > LEIAME.txt
+          git add -A
+          git commit -qm "Parciais do Painel em $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f origin HEAD:dados-publicos
+          git switch --detach "$GITHUB_SHA" -q
+      - name: Publicar no GitHub Pages (ramo gh-pages), com cópia de segurança do estado anterior
+        run: |
+          git fetch origin gh-pages
+          marca="gh-pages-antes-$(date -u +%Y%m%d-%H%M%S)"
+          git tag "$marca" origin/gh-pages && git push origin "$marca"
+          rm -rf /tmp/site && mkdir /tmp/site
+          cp -r dist/. /tmp/site/
+          git switch --orphan pagina-tmp
+          git rm -rfq . 2>/dev/null || true
+          cp -r /tmp/site/. .
+          touch .nojekyll
+          git add -A
+          git commit -qm "Painel atualizado em $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f origin HEAD:gh-pages
+          echo "Publicado. Cópia anterior: tag $marca" >> "$GITHUB_STEP_SUMMARY"
+      - name: Cobertura no resumo
+        if: always()
+        run: python -c "import json;print(json.dumps(json.load(open('cobertura/cobertura.json'))['resumo'],ensure_ascii=False,indent=1))" >> "$GITHUB_STEP_SUMMARY" || true

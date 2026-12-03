@@ -14,7 +14,7 @@ from . import catalogo as C
 from .classificador import PAT_MATRICULA, PAT_PROCESSO, PAT_PROCESSO_ANTIGO, _tema, classificar
 
 GERENCIA = "GEDIV"
-INICIO_DA_BASE = "2026-01-01"     # primeira data coberta pela coleta histórica
+INICIO_DA_BASE = "2025-01-01"     # primeira data coberta pela coleta histórica
 
 
 def classificar_pendentes(banco: Banco, refazer: bool = False) -> dict:

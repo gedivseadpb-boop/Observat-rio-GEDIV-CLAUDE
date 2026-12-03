@@ -1,0 +1,73 @@
+name: Diagnóstico de rotas públicas ao DOE-PB
+# Mede, a partir dos executores do GitHub, o que cada rota pública e legítima entrega.
+# Não guarda PDFs nem texto: registra status, cabeçalhos, tamanho, assinatura %PDF, SHA-256 e contagens.
+# Identifica-se sempre como robô (nunca simula navegador) e respeita robots.txt.
+on:
+  push:
+    branches: [claude/painel-dados-reais-e-automacao]
+    paths: [.github/workflows/diagnostico-rotas-publicas.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rotas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Medir rotas
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, re, time, urllib.request, urllib.error, urllib.parse
+          UA = "PainelGEDIV-diagnostico/1.0 (+https://github.com/gedivseadpb-boop/Observat-rio-GEDIV-CLAUDE)"
+          def obter(url, limite=30_000_000, tempo=45):
+              t = time.time()
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=tempo) as r:
+                      d = r.read(limite + 1)
+                      return {"http": r.status, "bytes": len(d), "tipo": r.headers.get("Content-Type", ""), "s": round(time.time() - t, 1), "cab": {k: v for k, v in r.headers.items() if k.lower() in ("server", "via", "x-cache", "cf-ray", "location")}}, d
+              except urllib.error.HTTPError as e:
+                  corpo = e.read(600) if hasattr(e, "read") else b""
+                  return {"http": e.code, "erro": "HTTPError", "s": round(time.time() - t, 1), "cab": {k: v for k, v in e.headers.items() if k.lower() in ("server", "via", "x-cache", "cf-ray", "location", "content-type")}, "corpo_inicio": re.sub(r"\s+", " ", corpo.decode("utf-8", "replace"))[:300]}, b""
+              except Exception as e:
+                  return {"erro": f"{type(e).__name__}: {str(e)[:90]}", "s": round(time.time() - t, 1)}, b""
+          def rotulo(nome, r, d):
+              if d:
+                  r["pdf"] = d[:5] == b"%PDF-"
+                  if r["pdf"]: r["sha256"] = hashlib.sha256(d).hexdigest()
+              print("ROTA", nome, json.dumps(r, ensure_ascii=True))
+          def links(d, base):
+              t = d.decode("utf-8", "replace").replace("\\", "/")
+              return sorted({urllib.parse.urljoin(base, h) for h in re.findall(r'href=["\']([^"\']+)["\']', t, re.I)})
+          # --- robots.txt das fontes
+          for host in ("auniao.pb.gov.br", "cge.pb.gov.br", "doepb.com.br"):
+              r, d = obter(f"https://{host}/robots.txt", tempo=25)
+              rotulo(f"robots {host}", r, b"")
+              if d: print("ROBOTS", host, json.dumps(d.decode("utf-8", "replace")[:700], ensure_ascii=True))
+          # --- A União
+          for nome, url in [("auniao_home", "https://auniao.pb.gov.br/"), ("auniao_doe", "https://auniao.pb.gov.br/doe"),
+                            ("auniao_pdf", "https://auniao.pb.gov.br/servicos/doe/2026/outubro/diario-oficial-02-10-2026-portal.pdf")]:
+              r, d = obter(url, tempo=25); rotulo(nome, r, d)
+          # --- doepb.com.br
+          r, d = obter("https://doepb.com.br/", tempo=25); rotulo("doepb", r, b"")
+          L = links(d, "https://doepb.com.br/"); print("LINKS doepb", json.dumps(L[:40], ensure_ascii=True))
+          print("DOEPB_TEXTO", json.dumps(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d.decode("utf-8", "replace")))[:700], ensure_ascii=True))
+          # --- CGE: página inicial e listagens mensais
+          r, d = obter("https://cge.pb.gov.br/", tempo=40); rotulo("cge_home", r, b"")
+          L = links(d, "https://cge.pb.gov.br/")
+          print("LINKS cge_home", len(L), json.dumps([l for l in L if re.search(r"doe|diario|sap|gati", l, re.I)][:40], ensure_ascii=True))
+          primeiro_pdf = None
+          for ano, mes in ((2026, 11), (2026, 10), (2025, 1), (2025, 6)):
+              url = f"https://cge.pb.gov.br/gati/sap/sap26.asp?a={ano}&m={mes:02d}"
+              r, d = obter(url, tempo=60); rotulo(f"cge_listagem_{ano}-{mes:02d}", r, b"")
+              if d:
+                  L = links(d, url); pdfs = [l for l in L if l.lower().endswith(".pdf")]
+                  print("CGE_LISTAGEM", f"{ano}-{mes:02d}", "links:", len(L), "pdfs:", len(pdfs), json.dumps(pdfs[:3], ensure_ascii=True))
+                  if not pdfs: print("CGE_TEXTO", json.dumps(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d.decode("utf-8", "replace")))[:500], ensure_ascii=True))
+                  if pdfs and primeiro_pdf is None: primeiro_pdf = pdfs[0]
+          # --- CGE: padrão de endereço documentado, sem depender da listagem
+          for rotulo_, url in [("cge_pdf_padrao_02-10-2026", "https://cge.pb.gov.br/gati/Uploads/doe/2026/10-Outubro/02-Diario Oficial 02-10-2026 TOTAL.pdf"),
+                               ("cge_pdf_padrao_07-01-2026", "https://cge.pb.gov.br/gati/Uploads/doe/2026/01-Janeiro/07-Diario Oficial 07-01-2026 TOTAL.pdf")] + ([("cge_pdf_da_listagem", primeiro_pdf)] if primeiro_pdf else []):
+              r, d = obter(urllib.parse.quote(url, safe=":/?=&%"), limite=60_000_000, tempo=90); rotulo(rotulo_, r, d)
+          print("FIM")
+          PY

@@ -41,6 +41,7 @@ from pathlib import Path
 
 from ..nucleo.acervo import Acervo
 from ..nucleo.banco import Banco
+from ..nucleo.pdf import SENHA_INFORMADA
 from . import ocr, tabela_ocr
 from .pagina import Palavra, identificar_edicao, ler_pagina
 
@@ -553,7 +554,7 @@ def ler_arquivo(caminho: str | Path) -> dict:
 
     paginas = []
     ocr.iniciar_arquivo()
-    with pdfplumber.open(str(caminho)) as documento:
+    with pdfplumber.open(str(caminho), password=SENHA_INFORMADA()) as documento:
         for numero, pagina in enumerate(documento.pages, start=1):
             ocr.iniciar_pagina()
             try:
