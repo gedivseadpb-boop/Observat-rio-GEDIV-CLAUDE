@@ -115,12 +115,12 @@ def _consultar_edicoes(banco: Path, fonte: str, inicio: date, fim: date) -> list
         com_ato = {l[0] for l in con.execute(
             "SELECT DISTINCT sha256 FROM ato WHERE gerencia = 'GEDIV' AND eixo IS NOT NULL")}
         linhas = con.execute(
-            "SELECT p.data_publicacao, p.url, p.tipo, p.ordem, p.estado, p.sha256, a.tamanho, l.situacao, l.numero_edicao, "
+            "SELECT p.ultimo_erro, p.data_publicacao, p.url, p.tipo, p.ordem, p.estado, p.sha256, a.tamanho, l.situacao, l.numero_edicao, "
             "l.paginas, l.paginas_com_pendencia FROM publicacao p LEFT JOIN arquivo a ON a.sha256 = p.sha256 "
             "LEFT JOIN leitura l ON l.sha256 = p.sha256 WHERE p.fonte = ? AND p.data_publicacao BETWEEN ? AND ? "
             "ORDER BY p.data_publicacao, p.ordem, p.url", (fonte, inicio.isoformat(), fim.isoformat())).fetchall()
         return [{"data": l["data_publicacao"], "numero_edicao": l["numero_edicao"], "tipo": l["tipo"], "ordem": l["ordem"],
-                 "url": l["url"], "sha256": l["sha256"], "bytes": l["tamanho"], "coleta": l["estado"],
+                 "url": l["url"], "motivo": (l["ultimo_erro"] or None) and str(l["ultimo_erro"])[:200], "sha256": l["sha256"], "bytes": l["tamanho"], "coleta": l["estado"],
                  "leitura": l["situacao"] or ("NAO_LIDA" if l["sha256"] else None), "paginas": l["paginas"],
                  "paginas_por_ocr": int(ocr.get(l["sha256"]) or 0), "paginas_pendentes": l["paginas_com_pendencia"] or 0,
                  "tem_ato_gediv": bool(l["sha256"] in com_ato)} for l in linhas]
@@ -339,7 +339,8 @@ def main(argv=None) -> int:
         Path(a.saida).write_text(json.dumps(parcial, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(json.dumps({k: parcial[k] for k in ("mes", "situacao", "listagem", "erros")} | {"edicoes": len(parcial["edicoes"]),
                                                                                            "lidas": sum(e["leitura"] in ("LIDA", "LIDA_COM_PENDENCIAS") for e in parcial["edicoes"]),
-                                                                                           "com_ato_gediv": sum(e["tem_ato_gediv"] for e in parcial["edicoes"])}, ensure_ascii=False))
+                                                                                           "com_ato_gediv": sum(e["tem_ato_gediv"] for e in parcial["edicoes"]),
+                          "motivos": sorted({e["motivo"] for e in parcial["edicoes"] if e.get("motivo")})[:5]}, ensure_ascii=False))
         return 0 if parcial["situacao"] in ("COMPLETO", "SEM_EDICOES_LISTADAS", "MES_FUTURO") else 3
     if not a.partes or not a.dados_json or not a.cobertura:
         ap.error("consolidar exige --partes, --dados-json e --cobertura")
