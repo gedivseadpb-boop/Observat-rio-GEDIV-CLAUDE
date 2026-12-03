@@ -1,0 +1,87 @@
+name: Diagnóstico de rotas públicas ao DOE-PB
+# Mede, a partir dos executores do GitHub, quais rotas públicas e legítimas entregam as edições oficiais.
+# Não guarda PDFs nem texto: registra apenas status, tamanho, assinatura %PDF, SHA-256 e contagens.
+on:
+  push:
+    branches: [claude/painel-dados-reais-e-automacao]
+    paths: [.github/workflows/diagnostico-rotas-publicas.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rotas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Medir rotas
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, re, socket, ssl, time, urllib.request, urllib.error
+          UA = "PainelGEDIV-diagnostico/1.0 (+https://github.com/gedivseadpb-boop/Observat-rio-GEDIV-CLAUDE)"
+          def obter(url, limite=6_000_000, tempo=40):
+              t = time.time()
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": UA})
+                  with urllib.request.urlopen(req, timeout=tempo) as r:
+                      dados = r.read(limite + 1)
+                      return {"http": r.status, "bytes": len(dados), "tipo": r.headers.get("Content-Type", ""), "s": round(time.time() - t, 1), "_dados": dados}
+              except urllib.error.HTTPError as e:
+                  return {"http": e.code, "erro": "HTTPError", "s": round(time.time() - t, 1)}
+              except Exception as e:
+                  return {"erro": f"{type(e).__name__}: {str(e)[:90]}", "s": round(time.time() - t, 1)}
+          def mostrar(nome, r):
+              d = r.pop("_dados", b"")
+              if d:
+                  r["pdf"] = d[:5] == b"%PDF-"
+                  r["sha256"] = hashlib.sha256(d).hexdigest() if r["pdf"] else None
+              print("ROTA", nome, json.dumps(r, ensure_ascii=True)); return d
+          # 1) Fontes oficiais
+          for nome, url in [("auniao_listagem", "https://auniao.pb.gov.br/servicos/doe/2026/dezembro"),
+                            ("auniao_pdf", "https://auniao.pb.gov.br/servicos/doe/2026/outubro/diario-oficial-02-10-2026-portal.pdf"),
+                            ("cge", "https://cge.pb.gov.br/"), ("doepb", "https://doepb.com.br/"), ("doepb_www", "https://www.doepb.com.br/")]:
+              d = mostrar(nome, obter(url, tempo=25))
+              if nome.startswith("doepb") and d:
+                  texto = d.decode("utf-8", "replace")
+                  links = sorted(set(re.findall(r'href="([^"]+)"', texto)))
+                  print("LINKS", nome, len(links), json.dumps([l for l in links if re.search(r"pdf|edic|diario|download|busca|consulta", l, re.I)][:40], ensure_ascii=True))
+          # 2) Arquivo público da internet: índice de PDFs arquivados por mês (2025-01 a 2026-12)
+          meses = ["janeiro","fevereiro","marco","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"]
+          total = {}
+          exemplo = None
+          for ano, pasta in ((2025, "2025-1"), (2026, "2026")):
+              for i, mes in enumerate(meses, 1):
+                  url = (f"https://web.archive.org/cdx/search/cdx?url=auniao.pb.gov.br/servicos/doe/{pasta}/{mes}/*"
+                         "&output=json&fl=timestamp,original,mimetype,statuscode&filter=statuscode:200&collapse=urlkey&limit=3000")
+                  r = obter(url, tempo=60)
+                  d = r.pop("_dados", b"")
+                  if not d:
+                      total[f"{ano}-{i:02d}"] = r.get("erro") or r.get("http"); continue
+                  try:
+                      linhas = json.loads(d or b"[]")[1:]
+                  except Exception:
+                      total[f"{ano}-{i:02d}"] = "nao_json"; continue
+                  datas = set()
+                  for ts, original, tipo, st in linhas:
+                      m = re.search(r"diario-oficial-(\d{2})-(\d{2})-(\d{4})", original)
+                      if m and ".pdf" in original.lower() and "html" not in tipo:
+                          datas.add(m.group(0))
+                          if exemplo is None and ano == 2025: exemplo = (ts, original.split("/@@")[0].split("/view")[0])
+                  total[f"{ano}-{i:02d}"] = len(datas)
+                  time.sleep(1.5)
+          print("WAYBACK_EDICOES_DISTINTAS_POR_MES", json.dumps(total))
+          if exemplo:
+              ts, original = exemplo
+              mostrar("wayback_pdf_exemplo " + original.rsplit("/", 1)[-1], obter(f"https://web.archive.org/web/{ts}id_/{original}", limite=40_000_000, tempo=90))
+          # 3) A mesma edição de 02/10/2026 (SHA-256 de referência 0f437acc…) no arquivo, para conferir integridade
+          r = obter("https://web.archive.org/cdx/search/cdx?url=auniao.pb.gov.br/servicos/doe/2026/outubro/diario-oficial-02-10-2026-portal.pdf*&output=json&fl=timestamp,original,statuscode&filter=statuscode:200&limit=5", tempo=60)
+          d = r.pop("_dados", b"")
+          print("WAYBACK_02_10", d[:600].decode("utf-8", "replace") if d else r)
+          try:
+              linhas = json.loads(d)[1:]
+              if linhas:
+                  ts, original, _ = linhas[0]
+                  mostrar("wayback_02_10_pdf", obter(f"https://web.archive.org/web/{ts}id_/{original}", limite=40_000_000, tempo=90))
+          except Exception as e:
+              print("WAYBACK_02_10_ERRO", e)
+          PY
