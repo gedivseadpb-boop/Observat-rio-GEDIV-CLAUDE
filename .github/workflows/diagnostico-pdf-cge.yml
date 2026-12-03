@@ -1,0 +1,40 @@
+name: Diagnóstico do PDF da CGE
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/painel-dados-reais-e-automacao]
+    paths: [".github/workflows/diagnostico-pdf-cge.yml"]
+permissions:
+  contents: read
+jobs:
+  pdf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: python -m pip install pypdf cryptography pdfplumber pikepdf qpdf 2>&1 | tail -1 || python -m pip install pypdf cryptography pdfplumber
+      - name: Baixar uma edição pública e examinar a criptografia (não imprime conteúdo)
+        run: |
+          curl -s -A "PainelGEDIV/1.0" -o e.pdf "https://cge.pb.gov.br/gati/Uploads/doe/2026/10-Outubro/02-Diario%20Oficial%2002-10-2026%20TOTAL.pdf"
+          ls -l e.pdf; head -c 8 e.pdf; echo
+          python - <<'PY'
+          import io, re
+          from pypdf import PdfReader
+          d = open("e.pdf","rb").read()
+          r = PdfReader(io.BytesIO(d), strict=False)
+          print("is_encrypted", r.is_encrypted)
+          enc = r.trailer.get("/Encrypt")
+          if enc is not None:
+              e = enc.get_object()
+              print({k: (str(v)[:40]) for k, v in e.items() if k not in ("/O","/U","/OE","/UE","/Perms")})
+          for senha in ("", " ", "pb", "doe"):
+              try: print("decrypt", repr(senha), r.decrypt(senha))
+              except Exception as x: print("decrypt erro", repr(senha), type(x).__name__, str(x)[:120])
+          import pdfplumber
+          try:
+              with pdfplumber.open(io.BytesIO(d)) as p:
+                  print("pdfplumber paginas", len(p.pages), "chars pag1", len(p.pages[0].extract_text() or ""))
+          except Exception as x: print("pdfplumber erro", type(x).__name__, str(x)[:200])
+          PY
+          python -m pip show cryptography | head -2
